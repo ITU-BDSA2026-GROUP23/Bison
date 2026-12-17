@@ -9,6 +9,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Core", "Bison.Core\Bi
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Infrastructure", "Bison.Infrastructure\Bison.Infrastructure.csproj", "{F135D531-619C-4C60-8F92-E6DC8EC7C615}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "test", "test", "{A2A5F7BA-AC9F-4FB5-8AA2-45D194E05002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Razor.Tests", "test\Bison.Razor.Tests\Bison.Razor.Tests.csproj", "{B8B3E1EA-F620-49CF-8C3F-588FBF1A2348}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +34,12 @@ Global
 		{F135D531-619C-4C60-8F92-E6DC8EC7C615}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F135D531-619C-4C60-8F92-E6DC8EC7C615}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F135D531-619C-4C60-8F92-E6DC8EC7C615}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B8B3E1EA-F620-49CF-8C3F-588FBF1A2348}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B8B3E1EA-F620-49CF-8C3F-588FBF1A2348}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B8B3E1EA-F620-49CF-8C3F-588FBF1A2348}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B8B3E1EA-F620-49CF-8C3F-588FBF1A2348}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{B8B3E1EA-F620-49CF-8C3F-588FBF1A2348} = {A2A5F7BA-AC9F-4FB5-8AA2-45D194E05002}
 	EndGlobalSection
 EndGlobal
