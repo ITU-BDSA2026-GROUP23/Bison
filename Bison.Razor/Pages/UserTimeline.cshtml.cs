@@ -11,12 +11,18 @@ public class UserTimelineModel : PageModel
 {
     private readonly IObservationService _service;
     private readonly UserManager<IdentityUser> _userManager;
-    public List<ObservationDTO> Observations { get; set; }
+    private readonly IUserService _userService;
 
-    public UserTimelineModel(IObservationService service, UserManager<IdentityUser> userManager)
+    public List<ObservationDTO> Observations { get; set; } = new();
+
+    public UserTimelineModel(
+        IObservationService service,
+        UserManager<IdentityUser> userManager,
+        IUserService userService)
     {
         _service = service;
         _userManager = userManager;
+        _userService = userService;
     }
 
     public ActionResult OnGet(string author, [FromQuery] int page = 1)
@@ -26,10 +32,16 @@ public class UserTimelineModel : PageModel
             Observations = _service.GetObservationsFromAuthor(author, page);
             return Page();
         }
+
         Observations = _service.GetObservations(page);
         return Page();
     }
-    public async Task<IActionResult> OnPostAsync(string text, IFormFile? image, string? author)
+
+    public async Task<IActionResult> OnPostAsync(
+        string text,
+        IFormFile? image,
+        string? author,
+        bool license = false)
     {
         if (User.Identity?.IsAuthenticated != true)
             return Challenge();
@@ -39,8 +51,14 @@ public class UserTimelineModel : PageModel
         if (user == null || string.IsNullOrWhiteSpace(user.Email))
             return Forbid();
 
-        if (author != user.UserName)
+        var publicUsername = _userService.GetPublicName(user.Id);
+        var routeAuthor = HttpContext.GetRouteValue("author")?.ToString();
+
+        if (publicUsername == null || !string.Equals(author, publicUsername, StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(routeAuthor, publicUsername, StringComparison.OrdinalIgnoreCase))
+        {
             return Forbid();
+        }
 
         if (string.IsNullOrWhiteSpace(text) || text.Length > 2000)
             return BadRequest("Invalid observation text.");
@@ -50,13 +68,28 @@ public class UserTimelineModel : PageModel
 
         if (image != null)
         {
+            if (!license)
+                return BadRequest(
+                    "You must accept the license when uploading an image.");
+
             if (image.Length == 0 || image.Length > 5 * 1024 * 1024)
                 return BadRequest("Image must be between 1 byte and 5 MB.");
 
             using var stream = image.OpenReadStream();
             using var memoryStream = new MemoryStream();
 
-            await stream.CopyToAsync(memoryStream);
+            var buffer = new byte[81920];
+            int bytesRead;
+
+            while ((bytesRead = await stream.ReadAsync(
+                buffer, 0, buffer.Length)) > 0)
+            {
+                if (memoryStream.Length + bytesRead > 5 * 1024 * 1024)
+                    return BadRequest(
+                        "Image must be between 1 byte and 5 MB.");
+
+                memoryStream.Write(buffer, 0, bytesRead);
+            }
 
             imageData = memoryStream.ToArray();
 
@@ -74,9 +107,12 @@ public class UserTimelineModel : PageModel
                 && System.Text.Encoding.ASCII.GetString(imageData, 8, 4) == "WEBP";
 
             if (!jpeg && !png && !webp)
-                return BadRequest("Image must be in JPEG, PNG, or WebP format.");
+                return BadRequest(
+                    "Image must be in JPEG, PNG, or WebP format.");
 
-            imageContentType = jpeg ? "image/jpeg" : png ? "image/png" : "image/webp";
+            imageContentType = jpeg ? "image/jpeg"
+                : png ? "image/png"
+                : "image/webp";
         }
 
         _service.AddObservation(
@@ -86,6 +122,8 @@ public class UserTimelineModel : PageModel
             imageData,
             imageContentType);
 
-        return RedirectToPage("/UserTimeline", new { author = user.UserName });
+        return RedirectToPage(
+            "/UserTimeline",
+            new { author = publicUsername });
     }
 }
