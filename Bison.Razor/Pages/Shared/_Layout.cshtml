@@ -1,4 +1,18 @@
-﻿<!DOCTYPE html>
+﻿@using Bison.Core.Interfaces
+@using Microsoft.AspNetCore.Identity
+
+@inject IUserService UserService
+@inject UserManager<IdentityUser> UserManager
+
+@{
+    var identityUserId = UserManager.GetUserId(User);
+
+    var publicUsername = identityUserId != null
+        ? UserService.GetPublicName(identityUserId)
+        : null;
+}
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <title>@ViewData["Title"]</title>
@@ -12,10 +26,14 @@
         @if (User.Identity.IsAuthenticated)
         {
             <div>
-                <a href="/@(User.Identity.Name)">My Observations</a> |
+                @if (!string.IsNullOrEmpty(publicUsername))
+                {
+                    <a href="/@publicUsername">My Observations</a>
+                    <text> | </text>
+                }
                 <a href="/">Public Observations</a> |
                 <a href="/AboutMe">About Me</a> |
-                <a href="/Identity/Account/Logout">Logout [@(User.Identity.Name)]</a>
+                <a href="/Identity/Account/Logout">Logout [@(publicUsername ?? "My account")]</a>                
                 <form method="get" asp-page="/Search">
                     <input type="search"
                         name="q"

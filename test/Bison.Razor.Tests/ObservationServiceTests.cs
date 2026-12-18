@@ -36,6 +36,11 @@ public class ObservationServiceTests
             string text, string identityUserID, string email)
             => throw new NotImplementedException();
 
+        public void ForgetUser(string identityUserId, bool keepObservations)
+        {
+            throw new NotImplementedException();
+        }
+
     }
 
     [Fact]

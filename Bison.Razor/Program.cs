@@ -1,6 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Bison.Core.Interfaces;
+using Microsoft.AspNetCore.Authentication;
+using System.Security.Claims;
+using System.Net.Http.Headers;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,10 +47,44 @@ builder.Services.AddDbContextFactory<BisonDBContext>(options =>
 }).AddEntityFrameworkStores<AuthDBContext>();
 
 
-builder.Services.AddAuthentication().AddGitHub(options =>{
+builder.Services.AddAuthentication().AddGitHub(options =>
+{
     options.ClientId = builder.Configuration["Authentication:GitHub:ClientId"]!;
     options.ClientSecret = builder.Configuration["Authentication:GitHub:ClientSecret"]!;
- });
+
+    options.ClaimActions.MapJsonKey("github_username", "login");
+    options.Scope.Add("user:email");
+
+    options.Events.OnCreatingTicket = async context =>
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get, "https://api.github.com/user/emails");
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", context.AccessToken);
+
+        request.Headers.UserAgent.ParseAdd("Bison");
+
+        using var response = await context.Backchannel.SendAsync(request);
+        response.EnsureSuccessStatusCode();
+
+        using var emails = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync());
+
+        foreach (var email in emails.RootElement.EnumerateArray())
+        {
+            if (email.GetProperty("primary").GetBoolean() &&
+                email.GetProperty("verified").GetBoolean())
+            {
+                context.Identity!.AddClaim(new Claim(
+                    "github_verified_email",
+                    email.GetProperty("email").GetString()!));
+
+                break;
+            }
+        }
+    };
+});
 
 var app = builder.Build();
 

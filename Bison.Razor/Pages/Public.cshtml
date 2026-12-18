@@ -1,8 +1,21 @@
 ﻿@page "/"
 @model Bison.Razor.Pages.PublicModel
+
+@using Bison.Core.Interfaces
+@using Microsoft.AspNetCore.Identity
+
+@inject IUserService UserService
+@inject UserManager<IdentityUser> UserManager
+
 @{
     ViewData["Title"] = "Bison";
     Layout = "Shared/_Layout";
+
+    var identityUserId = UserManager.GetUserId(User);
+
+    var publicUsername = identityUserId != null
+        ? UserService.GetPublicName(identityUserId)
+        : null;
 }
 
 <div>
@@ -11,7 +24,7 @@
     @if (User.Identity?.IsAuthenticated == true)
     {
         <div class="observationbox">
-            <h3>What did you see, @User.Identity.Name?</h3>
+            <h3>What did you see, @(publicUsername ?? "observer")?</h3>
 
             <form method="post" enctype="multipart/form-data">
                 <input type="text"
@@ -22,12 +35,14 @@
 
                 <input type="file"
                        name="image"
-                       accept="image/jpeg,image/png,image/webp" />
+                       accept="image/jpeg,image/png,image/webp"
+                       onchange="document.getElementById('license').required = this.files.length > 0;"
+                        />
 
                 <input type="checkbox"
                        name="license"
                        id="license"
-                       required />
+                       value="true" />
                 <label for="license">I agree to add a license</label>
                 (<a href="/images/license.txt" target="_blank">Read license</a>)
 
@@ -52,8 +67,13 @@
                             @obs.Text
                         </a>
 
-                        <small>&mdash; @obs.Timestamp |
-                        <a href="/images/license.txt" target="_blank">View license</a>
+                        <small>
+                            &mdash; @obs.Timestamp
+                            @if (obs.ImageData != null && !string.IsNullOrEmpty(obs.ImageContentType))
+                            {
+                                <text> | </text>
+                                <a href="/images/license.txt" target="_blank">View license</a>
+                            }
                         </small>
                         
                         @if (obs.ImageData != null && !string.IsNullOrEmpty(obs.ImageContentType))

@@ -51,8 +51,13 @@
                             @obs.Text
                         </a>
 
-                        <small>&mdash; @obs.Timestamp |
-                        <a href="/images/license.txt" target="_blank">View license</a>
+                        <small>
+                            &mdash; @obs.Timestamp
+                            @if (obs.ImageData != null && !string.IsNullOrEmpty(obs.ImageContentType))
+                            {
+                                <text> | </text>
+                                <a href="/images/license.txt" target="_blank">View license</a>
+                            }
                         </small>
 
                         @if (obs.ImageData != null && !string.IsNullOrEmpty(obs.ImageContentType))

@@ -17,6 +17,18 @@ public class BisonDBContext : DbContext
         modelBuilder.Entity<Post>().HasKey(p => p.PostId);
         modelBuilder.Entity<Taxon>().HasKey(t => t.TaxonId);
 
+        modelBuilder.Entity<Author>()
+            .Property(a => a.Name)
+            .UseCollation("NOCASE");
+
+        modelBuilder.Entity<Author>()
+            .HasIndex(a => a.Name)
+            .IsUnique();
+
+        modelBuilder.Entity<Author>()
+            .HasIndex(a => a.IdentityUserID)
+            .IsUnique();
+
         modelBuilder.Entity<Post>()
             .HasDiscriminator<string>("PostType")
             .HasValue<Observation>("Observation")

@@ -19,17 +19,6 @@
         <strong>Email:</strong> @Model.Email
     </p>
 
-    @if (Model.AuthorInfo != null)
-    {
-        <p>
-            <strong>Author name:</strong> @Model.AuthorInfo.Name
-        </p>
-
-        <p>
-            <strong>Stored author email:</strong> @Model.AuthorInfo.Email
-        </p>
-    }
-
     <hr />
 
     <h3>My Observations (@Model.Observations.Count)</h3>
