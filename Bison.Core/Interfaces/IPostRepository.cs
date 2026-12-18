@@ -32,4 +32,5 @@ public interface IPostRepository
         string text,
         string identityUserID,
         string email);
+    void ForgetUser(string identityUserId, bool keepObservations);
 }

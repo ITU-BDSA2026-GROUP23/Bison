@@ -12,6 +12,7 @@ public class AboutMeModel : PageModel
 {
     private readonly IObservationService _service;
     private readonly UserManager<IdentityUser> _userManager;
+    private readonly SignInManager<IdentityUser> _signInManager;
 
     public string? Username { get; set; }
     public string? Email { get; set; }
@@ -24,10 +25,12 @@ public class AboutMeModel : PageModel
 
     public AboutMeModel(
         IObservationService service,
-        UserManager<IdentityUser> userManager)
+        UserManager<IdentityUser> userManager,
+        SignInManager<IdentityUser> signInManager)
     {
         _service = service;
         _userManager = userManager;
+        _signInManager = signInManager;
     }
 
     public async Task<IActionResult> OnGetAsync()
@@ -48,5 +51,25 @@ public class AboutMeModel : PageModel
         Proposals = userPosts.Proposals;
 
         return Page();
+    }
+
+    public async Task<IActionResult> OnPostForgetMeAsync(bool keepObservations)
+    {
+    var user = await _userManager.GetUserAsync(User);
+
+    if (user == null)
+        return Forbid();
+
+    _service.ForgetUser(user.Id, keepObservations);
+
+    var result = await _userManager.DeleteAsync(user);
+
+    if (!result.Succeeded)
+    {
+        return BadRequest(result.Errors);
+    }
+    await _signInManager.SignOutAsync();
+
+    return RedirectToPage();
     }
 }

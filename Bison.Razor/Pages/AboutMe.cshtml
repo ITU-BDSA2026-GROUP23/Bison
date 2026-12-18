@@ -111,4 +111,48 @@
     {
         <em>You haven't made any proposals yet.</em>
     }
+
+    <hr />
+
+        <h3>Delete Account</h3>
+
+        <p>
+        If you choose to forget your account, your personal information
+        will be anonymized.
+        </p>
+
+            <button type="button"
+            onclick="document.getElementById('forgetMeDialog').showModal()"
+            style="background-color: red; color: white; padding: 10px 20px;
+               border: none; border-radius: 5px; cursor: pointer;">
+
+        Forget me!
+        </button>
+
+            <dialog id="forgetMeDialog">
+            <h3>Are you sure?</h3>
+
+        <p>
+            Do you want your observations to remain visible to other users?
+        </p>
+
+            <form method="post" asp-page-handler="ForgetMe">
+            <button type="submit"
+                name="keepObservations"
+                value="true">
+            Yes, keep my observations
+            </button>
+
+            <button type="submit"
+                name="keepObservations"
+                value="false">
+            No, delete my observations
+            </button>
+
+            <button type="button"
+                onclick="document.getElementById('forgetMeDialog').close()">
+            Cancel
+            </button>
+        </form>
+    </dialog>
 </div>

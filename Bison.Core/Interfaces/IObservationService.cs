@@ -12,6 +12,8 @@ public interface IObservationService
     public List<ObservationDTO> GetObservationsByTaxon(int taxonID, int page);     
     public List<ObservationDTO> SearchObservations(string query, int page); 
     public UserPostsDTO GetPostsFromIdentityUser(string identityUserId);
+    void ForgetUser(string identityUserId, bool keepObservations);
+    
     void AddObservation(
         string text,
         string identityUserID,
