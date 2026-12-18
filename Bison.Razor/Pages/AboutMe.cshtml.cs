@@ -70,6 +70,6 @@ public class AboutMeModel : PageModel
     }
     await _signInManager.SignOutAsync();
 
-    return RedirectToPage("/Index");
+    return RedirectToPage();
     }
 }
