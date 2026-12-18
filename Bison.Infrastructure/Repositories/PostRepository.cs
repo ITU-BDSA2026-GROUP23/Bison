@@ -110,15 +110,11 @@ public class PostRepository : IPostRepository
     {
         using var context = _factory.CreateDbContext();
         var author = context.Authors.FirstOrDefault(a => a.IdentityUserID == identityUserID);
-        if (author == null)
+
+        if (author == null || string.IsNullOrWhiteSpace(author.Name) || author.Name.Contains("@"))
         {
-            author = new Author
-            {
-                IdentityUserID = identityUserID,
-                Email = email,
-                Name = email
-            };
-            context.Authors.Add(author);        }
+            throw new InvalidOperationException("A valid public username is required.");
+        }
 
         var observation = new Observation
         {
@@ -143,16 +139,9 @@ public class PostRepository : IPostRepository
 
         var author = context.Authors.FirstOrDefault(a => a.IdentityUserID == identityUserID);
 
-        if (author == null)
+        if (author == null || string.IsNullOrWhiteSpace(author.Name) || author.Name.Contains("@"))
         {
-            author = new Author
-            {
-                IdentityUserID = identityUserID,
-                Email = email,
-                Name = email
-            };
-
-            context.Authors.Add(author);
+            throw new InvalidOperationException("A valid public username is required.");
         }
 
         var comment = new Comment
@@ -183,16 +172,9 @@ public class PostRepository : IPostRepository
         var author = context.Authors
             .FirstOrDefault(a => a.IdentityUserID == identityUserID);
 
-        if (author == null)
+        if (author == null || string.IsNullOrWhiteSpace(author.Name) || author.Name.Contains("@"))
         {
-            author = new Author
-            {
-                IdentityUserID = identityUserID,
-                Email = email,
-                Name = email
-            };
-
-            context.Authors.Add(author);
+            throw new InvalidOperationException("A valid public username is required.");
         }
 
         var proposal = new Proposal

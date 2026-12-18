@@ -32,7 +32,7 @@ public class PublicModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync(string text, IFormFile? image)
+    public async Task<IActionResult> OnPostAsync(string text, IFormFile? image, bool license = false)
     {
         if (User.Identity?.IsAuthenticated != true){
             return Challenge();
@@ -53,6 +53,7 @@ public class PublicModel : PageModel
 
         if (image != null)
         {
+            if (!license) return BadRequest("You must accept the license when uploading an image.");
             if (image.Length == 0 || image.Length > 5 * 1024 * 1024)
                 return BadRequest("Image must be between 1 byte and 5 MB.");
 

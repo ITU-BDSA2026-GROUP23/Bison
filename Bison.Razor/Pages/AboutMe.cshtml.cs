@@ -12,6 +12,7 @@ public class AboutMeModel : PageModel
 {
     private readonly IObservationService _service;
     private readonly UserManager<IdentityUser> _userManager;
+    private readonly IUserService _userService;
     private readonly SignInManager<IdentityUser> _signInManager;
 
     public string? Username { get; set; }
@@ -26,11 +27,13 @@ public class AboutMeModel : PageModel
     public AboutMeModel(
         IObservationService service,
         UserManager<IdentityUser> userManager,
-        SignInManager<IdentityUser> signInManager)
+        SignInManager<IdentityUser> signInManager,
+        IUserService userService)
     {
         _service = service;
         _userManager = userManager;
         _signInManager = signInManager;
+        _userService = userService;
     }
 
     public async Task<IActionResult> OnGetAsync()
@@ -40,7 +43,7 @@ public class AboutMeModel : PageModel
         if (user == null)
             return Forbid();
 
-        Username = user.UserName;
+        Username = _userService.GetPublicName(user.Id);
         Email = user.Email;
 
         var userPosts = _service.GetPostsFromIdentityUser(user.Id);

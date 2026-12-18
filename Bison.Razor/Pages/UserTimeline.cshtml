@@ -1,15 +1,25 @@
 ﻿@page "/{author?}"
 @model Bison.Razor.Pages.UserTimelineModel
+@using Bison.Core.Interfaces
+@using Microsoft.AspNetCore.Identity
+@inject IUserService UserService
+@inject UserManager<IdentityUser> UserManager
+
 @{
     ViewData["Title"] = "Bison";
     Layout = "Shared/_Layout";
     var routeName = HttpContext.GetRouteValue("author");
+
+    var identityUserId = UserManager.GetUserId(User);
+    var publicUsername = identityUserId != null
+        ? UserService.GetPublicName(identityUserId)
+        : null;
 }
 
 <div>
     @if (routeName != null)
     {
-        <h2> @routeName's Observations </h2>
+        <h2>@routeName's Observations</h2>
     }
     else
     {
@@ -17,27 +27,34 @@
     }
 
     @if (User.Identity?.IsAuthenticated == true &&
-     routeName?.ToString() == User.Identity.Name)
+         publicUsername != null &&
+         string.Equals(routeName?.ToString(), publicUsername,
+             StringComparison.OrdinalIgnoreCase))
     {
         <div class="observationbox">
-            <h3>What did you see, @User.Identity.Name?</h3>
+            <h3>What did you see, @publicUsername?</h3>
 
             <form method="post" enctype="multipart/form-data">
-                <input type="hidden" name="author" value="@User.Identity.Name" />
+                <input type="hidden"
+                       name="author"
+                       value="@publicUsername" />
+
                 <input type="text"
-                    name="text"
-                    maxlength="2000"
-                    required
-                    placeholder="Describe your observation..." />
+                       name="text"
+                       maxlength="2000"
+                       required
+                       placeholder="Describe your observation..." />
 
                 <input type="file"
-                    name="image"
-                    accept="image/jpeg,image/png,image/webp" />
+                       name="image"
+                       accept="image/jpeg,image/png,image/webp"
+                       onchange="document.getElementById('license').required = this.files.length > 0;" />
 
                 <input type="checkbox"
-                    name="license"
-                    id="license"
-                    required />
+                       name="license"
+                       id="license"
+                       value="true" />
+
                 <label for="license">I agree to add a license</label>
                 (<a href="/images/license.txt" target="_blank">Read license</a>)
 
@@ -45,7 +62,7 @@
             </form>
         </div>
     }
-    
+
     @if (Model.Observations.Any())
     {
         <ul id="messagelist" class="observations">
@@ -54,21 +71,35 @@
                 <li>
                     <p>
                         <strong>
-                            <a href="/@ob.Author">@ob.Author</a>
+                            @if (ob.Author == "deleted user")
+                            {
+                                @ob.Author
+                            }
+                            else
+                            {
+                                <a href="/@ob.Author">@ob.Author</a>
+                            }
                         </strong>
+
                         <a href="/ob/@ob.PostId"
-                        style="color: inherit !important; text-decoration: none !important;">
+                           style="color: inherit !important; text-decoration: none !important;">
                             @ob.Text
                         </a>
 
-                        <small>&mdash; @ob.Timestamp |
-                        <a href="/images/license.txt" target="_blank">View license</a>
+                        <small>
+                            &mdash; @ob.Timestamp
+                            @if (ob.ImageData != null && !string.IsNullOrEmpty(ob.ImageContentType))
+                            {
+                                <text> | </text>
+                                <a href="/images/license.txt" target="_blank">View license</a>
+                            }
                         </small>
+
                         @if (ob.ImageData != null && !string.IsNullOrEmpty(ob.ImageContentType))
                         {
                             <img src="data:@ob.ImageContentType;base64,@Convert.ToBase64String(ob.ImageData)"
-                                alt="Observation picture"
-                                style="max-width: 40px; max-height: 40px;" />
+                                 alt="Observation picture"
+                                 style="max-width: 40px; max-height: 40px;" />
                         }
                     </p>
                 </li>
