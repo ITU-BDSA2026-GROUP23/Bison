@@ -2,17 +2,21 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Bison.Core.DTOs;
 using Bison.Core.Interfaces;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Http;
 
 namespace Bison.Razor.Pages;
 
 public class UserTimelineModel : PageModel
 {
     private readonly IObservationService _service;
+    private readonly UserManager<IdentityUser> _userManager;
     public List<ObservationDTO> Observations { get; set; }
 
-    public UserTimelineModel(IObservationService service)
+    public UserTimelineModel(IObservationService service, UserManager<IdentityUser> userManager)
     {
         _service = service;
+        _userManager = userManager;
     }
 
     public ActionResult OnGet(string author, [FromQuery] int page = 1)
@@ -24,5 +28,64 @@ public class UserTimelineModel : PageModel
         }
         Observations = _service.GetObservations(page);
         return Page();
+    }
+    public async Task<IActionResult> OnPostAsync(string text, IFormFile? image, string? author)
+    {
+        if (User.Identity?.IsAuthenticated != true)
+            return Challenge();
+
+        var user = await _userManager.GetUserAsync(User);
+
+        if (user == null || string.IsNullOrWhiteSpace(user.Email))
+            return Forbid();
+
+        if (author != user.UserName)
+            return Forbid();
+
+        if (string.IsNullOrWhiteSpace(text) || text.Length > 2000)
+            return BadRequest("Invalid observation text.");
+
+        byte[]? imageData = null;
+        string? imageContentType = null;
+
+        if (image != null)
+        {
+            if (image.Length == 0 || image.Length > 5 * 1024 * 1024)
+                return BadRequest("Image must be between 1 byte and 5 MB.");
+
+            using var stream = image.OpenReadStream();
+            using var memoryStream = new MemoryStream();
+
+            await stream.CopyToAsync(memoryStream);
+
+            imageData = memoryStream.ToArray();
+
+            bool jpeg = imageData.Length >= 3
+                && imageData[0] == 0xFF
+                && imageData[1] == 0xD8
+                && imageData[2] == 0xFF;
+
+            bool png = imageData.Length >= 8
+                && imageData[..8].SequenceEqual(
+                    new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
+
+            bool webp = imageData.Length >= 12
+                && System.Text.Encoding.ASCII.GetString(imageData, 0, 4) == "RIFF"
+                && System.Text.Encoding.ASCII.GetString(imageData, 8, 4) == "WEBP";
+
+            if (!jpeg && !png && !webp)
+                return BadRequest("Image must be in JPEG, PNG, or WebP format.");
+
+            imageContentType = jpeg ? "image/jpeg" : png ? "image/png" : "image/webp";
+        }
+
+        _service.AddObservation(
+            text,
+            user.Id,
+            user.Email,
+            imageData,
+            imageContentType);
+
+        return RedirectToPage("/UserTimeline", new { author = user.UserName });
     }
 }
