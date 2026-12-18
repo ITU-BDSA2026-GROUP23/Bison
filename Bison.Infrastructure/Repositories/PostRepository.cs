@@ -217,4 +217,41 @@ public class PostRepository : IPostRepository
             .OrderByDescending(p => p.TimeStamp)
             .ToList();
     }
+
+    public void ForgetUser(string identityUserId, bool keepObservations)
+{
+    using var context = _factory.CreateDbContext();
+
+    var author = context.Authors
+        .FirstOrDefault(a => a.IdentityUserID == identityUserId);
+
+    if (author == null)
+        return;
+
+    var userPosts = context.Posts
+        .Where(p => p.Author.AuthorId == author.AuthorId)
+        .ToList();
+
+    if (keepObservations)
+    {
+        var postsToDelete = userPosts
+            .Where(p => p is Comment || p is Proposal)
+            .ToList();
+
+        context.Posts.RemoveRange(postsToDelete);
+
+        author.Name = "deleted user";
+        author.Email = "";
+        author.IdentityUserID = null;
+    }
+    else
+    {
+
+        context.Posts.RemoveRange(userPosts);
+
+        context.Authors.Remove(author);
+    }
+
+    context.SaveChanges();
+}
 }

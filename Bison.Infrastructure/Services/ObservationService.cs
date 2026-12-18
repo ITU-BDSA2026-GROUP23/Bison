@@ -218,4 +218,13 @@ public class ObservationService : IObservationService
         proposals
     );
 }
+    public void ForgetUser(string identityUserId, bool keepObservations)
+{
+    if (string.IsNullOrWhiteSpace(identityUserId))
+    {
+        throw new ArgumentException("User ID is required.");
+    }
+
+    _postRepository.ForgetUser(identityUserId, keepObservations);
+}
 }
