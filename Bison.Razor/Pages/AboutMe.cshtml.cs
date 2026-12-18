@@ -49,4 +49,16 @@ public class AboutMeModel : PageModel
 
         return Page();
     }
+
+    public async Task<IActionResult> OnPostForgetMeAsync(bool keepObservations)
+    {
+    var user = await _userManager.GetUserAsync(User);
+
+    if (user == null)
+        return Forbid();
+
+    _service.ForgetUser(user.Id, keepObservations);
+
+    return RedirectToPage();
+    }
 }
