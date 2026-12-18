@@ -16,6 +16,36 @@
         <h2>All Observations</h2>
     }
 
+    @if (User.Identity?.IsAuthenticated == true &&
+     routeName?.ToString() == User.Identity.Name)
+    {
+        <div class="observationbox">
+            <h3>What did you see, @User.Identity.Name?</h3>
+
+            <form method="post" enctype="multipart/form-data">
+                <input type="hidden" name="author" value="@User.Identity.Name" />
+                <input type="text"
+                    name="text"
+                    maxlength="2000"
+                    required
+                    placeholder="Describe your observation..." />
+
+                <input type="file"
+                    name="image"
+                    accept="image/jpeg,image/png,image/webp" />
+
+                <input type="checkbox"
+                    name="license"
+                    id="license"
+                    required />
+                <label for="license">I agree to add a license</label>
+                (<a href="/images/license.txt" target="_blank">Read license</a>)
+
+                <button type="submit">Share</button>
+            </form>
+        </div>
+    }
+    
     @if (Model.Observations.Any())
     {
         <ul id="messagelist" class="observations">
