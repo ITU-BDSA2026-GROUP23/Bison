@@ -47,7 +47,7 @@ jobs:
         run: dotnet test --configuration Release --no-build
 
       - name: dotnet publish
-        run: dotnet publish Bison.Razor/Bison.Razor.csproj -c Release -o publish
+        run: dotnet publish Bison.Razor/Bison.Razor.csproj -c Release -r linux-x64 --self-contained true -o publish
 
       - name: Exclude local databases
         run: find publish -type f \( -name '*.db' -o -name '*.db-wal' -o -name '*.db-shm' -o -name '*.db-journal' \) -delete
