@@ -36,15 +36,29 @@
                 <input type="file"
                        name="image"
                        accept="image/jpeg,image/png,image/webp"
-                       onchange="document.getElementById('license').required = this.files.length > 0;"
+                       onchange="document.getElementById('licenseAgreement').required = this.files.length > 0; 
+                       document.getElementById('selectedLicense').required = this.files.length > 0"
                         />
 
+                <label for="selectedLicense">Choose a license:</label>
+
+                <select name="License" id="selectedLicense">
+                    <option value="" selected disabled>Select a license...</option>
+                    <option value="by_license.txt">CC BY 4.0 - Attribution</option>
+                    <option value="by-nc_license.txt">CC BY-NC 4.0 - Attribution-NonCommercial</option>
+                    <option value="by-nc-nd_license.txt">CC BY-NC-ND 4.0 - Attribution-NonCommercial-NoDerivatives</option>
+                </select>
+
                 <input type="checkbox"
-                       name="license"
-                       id="license"
-                       value="true" />
-                <label for="license">I agree to add a license</label>
-                (<a href="/images/license.txt" target="_blank">Read license</a>)
+                    name="LicenseAgreement"
+                    id="licenseAgreement"
+                    value="true" />
+
+                <label for="licenseAgreement">
+                    I agree to add the selected license
+                </label>
+
+                (<a href="#" id="readLicense" target="_blank">Read license</a>)
 
                 <button type="submit">Share</button>
             </form>
@@ -91,4 +105,13 @@
     {
         <em>There are no observations so far.</em>
     }
+
+    <script>
+        const licenseSelect = document.getElementById("selectedLicense");
+        const readLicense = document.getElementById("readLicense");
+
+        licenseSelect.addEventListener("change", function () {
+        readLicense.href = "/images/" + this.value;
+        });
+    </script>
 </div>
