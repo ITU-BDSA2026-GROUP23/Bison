@@ -30,9 +30,9 @@ public class UserService : IUserService
 
         return context.Authors
             .AsNoTracking()
-            .Where(a => a.IdentityUserID != null
-                     && !a.Name.Contains("@")
-                     && a.Name.ToLower().Contains(term))
+            .Where(a => a.Name.ToLower() != "deleted user"
+                && !a.Name.Contains("@")
+                && a.Name.ToLower().Contains(term))
             .OrderBy(a => a.Name)
             .Select(a => a.Name)
             .ToList();

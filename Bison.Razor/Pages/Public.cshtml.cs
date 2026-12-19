@@ -11,8 +11,9 @@ public class PublicModel : PageModel
 {
     private readonly IObservationService _service;
     private readonly UserManager<IdentityUser> _userManager;
-
+    public List<TaxonDTO> Taxons { get; set; } = new();
     public List<ObservationDTO> Observations { get; set; } = new();
+    public int CurrentPage { get; set; } = 1;
 
     public PublicModel(IObservationService service, UserManager<IdentityUser> userManager)
         {
@@ -22,6 +23,8 @@ public class PublicModel : PageModel
 
     public ActionResult OnGet([FromQuery] int page = 1,[FromQuery] int? taxonId = null, [FromQuery] string? q = null)
     {
+        Taxons = _service.GetTaxons();
+        CurrentPage = Math.Max(1, page);
         if (!string.IsNullOrWhiteSpace(q))
             Observations = _service.SearchObservations(q, page);
         else if (taxonId.HasValue)
@@ -32,11 +35,12 @@ public class PublicModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync(string text, IFormFile? image, bool license = false)
+    public async Task<IActionResult> OnPostAsync(string text, IFormFile? image, bool license = false, int? taxonId = null)
     {
         if (User.Identity?.IsAuthenticated != true){
             return Challenge();
         }
+        if (!ModelState.IsValid) return BadRequest("Invalid observation.");
 
         if (string.IsNullOrWhiteSpace(text) || text.Length > 2000){
             return BadRequest("Invalid observation text.");
@@ -91,12 +95,20 @@ public class PublicModel : PageModel
 
             imageContentType = jpeg ? "image/jpeg" : png ? "image/png" : "image/webp";
         }
-        _service.AddObservation(
-            text,
-            user.Id,
-            user.Email,
-            imageData,
-            imageContentType);
+       try
+        {
+            _service.AddObservation(
+                text,
+                user.Id,
+                user.Email,
+                imageData,
+                imageContentType,
+                taxonId);
+        }
+        catch (ArgumentException ex) when (ex.ParamName == nameof(taxonId))
+        {
+            return BadRequest("Invalid taxon ID.");
+        }
 
         return RedirectToPage("/Public");
     }

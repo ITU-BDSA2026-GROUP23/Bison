@@ -13,6 +13,9 @@ public class UserTimelineModel : PageModel
     private readonly UserManager<IdentityUser> _userManager;
     private readonly IUserService _userService;
 
+    public List<TaxonDTO> Taxons { get; set; } = new();
+    public int CurrentPage { get; set; } = 1;
+
     public List<ObservationDTO> Observations { get; set; } = new();
 
     public UserTimelineModel(
@@ -27,6 +30,8 @@ public class UserTimelineModel : PageModel
 
     public ActionResult OnGet(string author, [FromQuery] int page = 1)
     {
+        Taxons = _service.GetTaxons();
+        CurrentPage = Math.Max(1, page);
         if (author != null)
         {
             Observations = _service.GetObservationsFromAuthor(author, page);
@@ -37,14 +42,12 @@ public class UserTimelineModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync(
-        string text,
-        IFormFile? image,
-        string? author,
-        bool license = false)
+    public async Task<IActionResult> OnPostAsync(string text, IFormFile? image, string? author, bool license = false, int? taxonId = null)
     {
         if (User.Identity?.IsAuthenticated != true)
             return Challenge();
+
+        if (!ModelState.IsValid) return BadRequest("Invalid observation.");
 
         var user = await _userManager.GetUserAsync(User);
 
@@ -115,15 +118,21 @@ public class UserTimelineModel : PageModel
                 : "image/webp";
         }
 
-        _service.AddObservation(
-            text,
-            user.Id,
-            user.Email,
-            imageData,
-            imageContentType);
+       try
+        {
+            _service.AddObservation(
+                text,
+                user.Id,
+                user.Email,
+                imageData,
+                imageContentType,
+                taxonId);
+        }
+        catch (ArgumentException ex) when (ex.ParamName == nameof(taxonId))
+        {
+            return BadRequest("Invalid taxon ID.");
+        }
 
-        return RedirectToPage(
-            "/UserTimeline",
-            new { author = publicUsername });
+        return RedirectToPage("/UserTimeline", new { author = publicUsername });
     }
 }

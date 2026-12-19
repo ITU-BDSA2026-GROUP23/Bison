@@ -17,7 +17,9 @@ public class ObservationService : IObservationService
 
     public List<ObservationDTO> GetObservationsByTaxon(int taxonId, int page)
     {
-        var observations = _postRepository.GetAllObservations();
+        var observations = _postRepository.GetAllObservations()
+            .Where(o => o.Taxon != null)
+            .ToList();
 
         Taxon? root = null;
 
@@ -46,24 +48,23 @@ public class ObservationService : IObservationService
 
         var paginated = filtered.Skip((Math.Max(1, page) - 1) * 32).Take(32).ToList();
 
-        return paginated.Select(o => new ObservationDTO(o.Author.Name,o.Text,o.TimeStamp.ToString("MM/dd/yy H:mm:ss"), o.ImageData, o.ImageContentType, o.PostId)).ToList();
+        return paginated.Select(ToObservationDTO).ToList();    
     }
     public List<ObservationDTO> GetObservations(int page)
     {
         var observations = _postRepository.GetObservations(page);
-        return observations.Select(o => new ObservationDTO(o.Author.Name, o.Text, o.TimeStamp.ToString("MM/dd/yy H:mm:ss"), o.ImageData, o.ImageContentType, o.PostId)).ToList();
-    }
+        return observations.Select(ToObservationDTO).ToList();    }
 
     public List<ObservationDTO> GetObservationsFromAuthor(string author, int page)
     {
         var observations = _postRepository.GetObservationsFromAuthor(author, page);
-        return observations.Select(o => new ObservationDTO(o.Author.Name, o.Text, o.TimeStamp.ToString("MM/dd/yy H:mm:ss"), o.ImageData, o.ImageContentType, o.PostId)).ToList();
+        return observations.Select(ToObservationDTO).ToList();
     }   
 
     public List<ObservationDTO> GetObservationsFromId(int id, int page)
     {
         var observations = _postRepository.GetObservationsFromId(id, page);
-        return observations.Select(o => new ObservationDTO(o.Author.Name, o.Text, o.TimeStamp.ToString("MM/dd/yy H:mm:ss"), o.ImageData, o.ImageContentType, o.PostId)).ToList();
+        return observations.Select(ToObservationDTO).ToList();
     }
 
     public List<ObservationDTO> SearchObservations(string query, int page)
@@ -72,13 +73,7 @@ public class ObservationService : IObservationService
             return GetObservations(page);
 
         var observations = _postRepository.SearchObservations(query.Trim(), page);
-        return observations.Select(o => new ObservationDTO(
-            o.Author.Name,
-            o.Text,
-            o.TimeStamp.ToString("MM/dd/yy H:mm:ss"),
-            o.ImageData,
-            o.ImageContentType,
-            o.PostId)).ToList();
+        return observations.Select(ToObservationDTO).ToList();
     }
 
     public List<CommentDTO> GetCommentsFromObservation(int id)
@@ -90,7 +85,8 @@ public class ObservationService : IObservationService
     public List<ProposalDTO> GetProposalsFromObservation(int id)
     {
         var proposals = _postRepository.GetProposalsFromObservation(id);
-        return proposals.Select(p => new ProposalDTO(p.Author.Name, p.Text, p.TimeStamp.ToString("MM/dd/yy H:mm:ss"), p.Taxon?.VernacularName ?? p.Taxon?.dwc_TaxonID ?? "Unknown taxon")).ToList();
+        return proposals.Select(p => new ProposalDTO(p.Author.Name, p.Text, p.TimeStamp.ToString("MM/dd/yy H:mm:ss"), p.Taxon?.VernacularName ?? p.Taxon?.ScientificName ?? p.Taxon?.dwc_TaxonID ?? "Unknown taxon",
+        p.Taxon?.TaxonId)).ToList();
     }
 
     private static string UnixTimeStampToDateTimeString(double unixTimeStamp)
@@ -101,7 +97,7 @@ public class ObservationService : IObservationService
         return dateTime.ToString("MM/dd/yy H:mm:ss");
     }
 
-    public void AddObservation(string text, string identityUserID, string email, byte[]? imageData, string? imageContentType)
+    public void AddObservation(string text, string identityUserID, string email, byte[]? imageData, string? imageContentType, int? taxonId = null)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -130,7 +126,8 @@ public class ObservationService : IObservationService
         identityUserID,
         email,
         imageData,
-        imageContentType);
+        imageContentType,
+        taxonId);
     }
 
     public void AddComment(int observationId,string text,string identityUserID,string email)
@@ -178,53 +175,69 @@ public class ObservationService : IObservationService
     }
 
     public UserPostsDTO GetPostsFromIdentityUser(string identityUserId)
-{
-    var posts = _postRepository.GetPostsFromIdentityUser(identityUserId);
-
-    var author = posts.FirstOrDefault()?.Author;
-
-    var observations = posts
-    .OfType<Observation>()
-    .Select(o => new ObservationDTO(
-        o.Author.Name,
-        o.Text,
-        o.TimeStamp.ToString("MM/dd/yy H:mm:ss"),
-        o.ImageData,
-        o.ImageContentType,
-        o.PostId
-    )).ToList();
-
-    var comments = posts
-        .OfType<Comment>()
-        .Select(c => new CommentDTO(
-            c.Author.Name,
-            c.Text,
-            c.TimeStamp.ToString("MM/dd/yy H:mm:ss")
-        )).ToList();
-
-    var proposals = posts
-        .OfType<Proposal>()
-        .Select(p => new ProposalDTO(
-            p.Author.Name,
-            p.Text,
-            p.TimeStamp.ToString("MM/dd/yy H:mm:ss"),
-            p.Taxon?.VernacularName ?? p.Taxon?.dwc_TaxonID ?? "Unknown taxon"
-        )).ToList();
-
-    return new UserPostsDTO(
-        author == null ? null : new AuthorDTO(author.Name, author.Email),
-        observations,
-        comments,
-        proposals
-    );
-}
-    public void ForgetUser(string identityUserId, bool keepObservations)
-{
-    if (string.IsNullOrWhiteSpace(identityUserId))
     {
-        throw new ArgumentException("User ID is required.");
+        var posts = _postRepository.GetPostsFromIdentityUser(identityUserId);
+
+        var author = posts.FirstOrDefault()?.Author;
+
+        var observations = posts
+            .OfType<Observation>()
+            .Select(ToObservationDTO)
+            .ToList();
+
+        var comments = posts
+            .OfType<Comment>()
+            .Select(c => new CommentDTO(
+                c.Author.Name,
+                c.Text,
+                c.TimeStamp.ToString("MM/dd/yy H:mm:ss")
+            )).ToList();
+
+        var proposals = posts
+            .OfType<Proposal>()
+            .Select(p => new ProposalDTO(
+                p.Author.Name,
+                p.Text,
+                p.TimeStamp.ToString("MM/dd/yy H:mm:ss"),
+                p.Taxon?.VernacularName ?? p.Taxon?.ScientificName ?? p.Taxon?.dwc_TaxonID ?? "Unknown taxon",
+                p.Taxon?.TaxonId)).ToList();
+
+        return new UserPostsDTO(
+            author == null ? null : new AuthorDTO(author.Name, author.Email),
+            observations,
+            comments,
+            proposals
+        );
+    }
+    public void ForgetUser(string identityUserId, bool keepObservations)
+    {
+        if (string.IsNullOrWhiteSpace(identityUserId))
+        {
+            throw new ArgumentException("User ID is required.");
+        }
+
+        _postRepository.ForgetUser(identityUserId, keepObservations);
     }
 
-    _postRepository.ForgetUser(identityUserId, keepObservations);
-}
+    public List<TaxonDTO> GetTaxons()
+    {
+        return _postRepository.GetTaxons()
+            .Select(t => new TaxonDTO(t.dwc_TaxonID, t.VernacularName, t.TaxonId, t.ScientificName))
+            .OrderBy(t => t.DisplayName)
+            .ToList();
+    }
+
+    private static ObservationDTO ToObservationDTO(Observation o)
+    {
+        return new ObservationDTO(
+            o.Author.Name,
+            o.Text,
+            o.TimeStamp.ToString("MM/dd/yy H:mm:ss"),
+            o.ImageData,
+            o.ImageContentType,
+            o.PostId,
+            o.Taxon?.TaxonId,
+            o.Taxon?.VernacularName ?? o.Taxon?.ScientificName
+        );
+    }
 }

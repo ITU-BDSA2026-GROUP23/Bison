@@ -6,8 +6,9 @@ public record ObservationDTO(
     string Timestamp,
     byte[]? ImageData,
     string? ImageContentType,
-    int PostId
-    
+    int PostId,
+    int? TaxonId = null,
+    string? TaxonName = null
 );
 
 public record CommentDTO(
@@ -20,13 +21,19 @@ public record ProposalDTO(
     string Author,
     string Text,
     string Timestamp,
-    string TaxonName
+    string TaxonName,
+    int? TaxonId = null
 );
 
 public record TaxonDTO(
     string TaxonID,
-    string DanishVernacularName
-);
+    string? DanishVernacularName,
+    int Id,
+    string? ScientificName
+)
+{
+    public string DisplayName => DanishVernacularName ?? ScientificName ?? $"Taxon #{Id}";
+}
 
 public record AuthorDTO(
     string Name,

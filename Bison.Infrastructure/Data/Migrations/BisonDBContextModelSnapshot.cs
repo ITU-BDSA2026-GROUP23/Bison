@@ -54,6 +54,9 @@ namespace Bison.Infrastructure.Data.Migrations
                     b.Property<int?>("ParentTaxonId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ScientificName")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("VernacularName")
                         .HasColumnType("TEXT");
 
