@@ -7,6 +7,9 @@ on:
   push:
     branches:
       - 'main'
+  pull_request:
+    branches:
+      - 'main'
   workflow_dispatch:
 
 jobs:
@@ -21,21 +24,42 @@ jobs:
       - name: Set up .NET Core
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.x'
+          dotnet-version: '8.0.x'
+
+      - name: Install Dafny 4.11.0
+        uses: dafny-lang/setup-dafny-action@v1
+        with:
+          dafny-version: '4.11.0'
+
+      - name: Verify Dafny filter and wrapper
+        run: dafny verify Bison.Dafny/FilterWrapper.dfy --allow-external-contracts
+
+      - name: Generate C# from Dafny
+        run: dafny translate cs Bison.Dafny/FilterWrapper.dfy --allow-external-contracts --output Bison.Dafny/GeneratedFilter.cs
 
       - name: Build with dotnet
         run: dotnet build --configuration Release
+        
+      - name: Run tests
+        env:
+          Authentication__GitHub__ClientId: test-client-id
+          Authentication__GitHub__ClientSecret: test-client-secret
+        run: dotnet test --configuration Release --no-build
 
       - name: dotnet publish
-        run: dotnet publish -c Release -o ${{env.DOTNET_ROOT}}/myapp
+        run: dotnet publish Bison.Razor/Bison.Razor.csproj -c Release -o publish
+
+      - name: Exclude local databases
+        run: find publish -type f \( -name '*.db' -o -name '*.db-wal' -o -name '*.db-shm' -o -name '*.db-journal' \) -delete
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
           name: .net-app
-          path: ${{env.DOTNET_ROOT}}/myapp
+          path: publish
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     needs: build
     permissions:
@@ -47,6 +71,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: .net-app
+          path: publish
       
       - name: Login to Azure
         uses: azure/login@v2
@@ -61,5 +86,5 @@ jobs:
         with:
           app-name: 'bdsagroup23bison'
           slot-name: 'Production'
-          package: .
+          package: publish
           
