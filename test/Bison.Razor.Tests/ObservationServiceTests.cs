@@ -17,6 +17,7 @@ public class ObservationServiceTests
         public List<Comment> GetCommentsFromObservation(int observationId) => new();
         public List<Proposal> GetProposalsFromObservation(int observationId) => Proposals;
         public List<Observation> GetAllObservations() => Observations;
+        public List<Taxon> GetTaxons() => new();
 
         public List<Post> GetPostsFromIdentityUser(string identityUserId)
             => throw new NotImplementedException();
@@ -24,8 +25,7 @@ public class ObservationServiceTests
         public List<Observation> SearchObservations(string query, int page)
             => throw new NotImplementedException();
 
-        public void AddObservation(string text, string identityUserID,
-            string email, byte[]? imageData, string? imageContentType)
+        public void AddObservation(string text, string identityUserID, string email, byte[]? imageData, string? imageContentType, int? taxonId = null)
             => throw new NotImplementedException();
 
         public void AddComment(int observationId, string text,

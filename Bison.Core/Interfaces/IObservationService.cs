@@ -11,6 +11,7 @@ public interface IObservationService
     public List<ProposalDTO> GetProposalsFromObservation(int id);
     public List<ObservationDTO> GetObservationsByTaxon(int taxonID, int page);     
     public List<ObservationDTO> SearchObservations(string query, int page); 
+    public List<TaxonDTO> GetTaxons(); 
     public UserPostsDTO GetPostsFromIdentityUser(string identityUserId);
     void ForgetUser(string identityUserId, bool keepObservations);
     
@@ -19,7 +20,8 @@ public interface IObservationService
         string identityUserID,
         string email,
         byte[]? imageData,
-        string? imageContentType);
+        string? imageContentType,
+        int? taxonId = null);
 
     void AddComment(
         int observationId,

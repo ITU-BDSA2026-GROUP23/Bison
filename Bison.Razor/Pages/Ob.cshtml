@@ -33,6 +33,18 @@
 
                         <small>
                             &mdash; @obs.Timestamp
+                            @if (obs.TaxonId.HasValue)
+                            {
+                                <text> | Taxon: </text>
+                                <a href="/search?taxonId=@obs.TaxonId.Value"
+                                    style="color: inherit !important; text-decoration: none !important;">
+                                    @(obs.TaxonName ?? $"#{obs.TaxonId}")
+                                </a>
+                            }
+                            else
+                            {
+                                <text> | No taxon assigned</text>
+                            }
                             @if (obs.ImageData != null && !string.IsNullOrEmpty(obs.ImageContentType))
                             {
                                 <text> | </text>
@@ -96,7 +108,21 @@
                                             <a href="/@proposal.Author">@proposal.Author</a>
                                         </strong>
                                         @proposal.Text
-                                        <small>— Proposed Taxon: @proposal.TaxonName</small>
+                                        <small>
+                                            &mdash; Proposed Taxon:
+
+                                            @if (proposal.TaxonId.HasValue)
+                                            {
+                                                <a href="/search?taxonId=@proposal.TaxonId.Value"
+                                                style="color: inherit !important; text-decoration: none !important;">
+                                                    @proposal.TaxonName
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                @proposal.TaxonName
+                                            }
+                                        </small>
                                     </li>
                                 }
                             </ul>
@@ -115,10 +141,18 @@
                                         required
                                         placeholder="Explain your proposal..."></textarea>
 
-                                <input type="number"
-                                    name="taxonId"
-                                    required
-                                    placeholder="Taxon ID" />
+                                <label for="taxonId">Proposed taxon</label>
+
+                                <select name="taxonId" id="taxonId" required>
+                                    <option value="">Select a taxon...</option>
+
+                                    @foreach (var taxon in Model.Taxons)
+                                    {
+                                        <option value="@taxon.Id">
+                                            @taxon.DisplayName (ID: @taxon.Id)
+                                        </option>
+                                    }
+                                </select>
 
                                 <button type="submit">Add Proposal</button>
                             </form>

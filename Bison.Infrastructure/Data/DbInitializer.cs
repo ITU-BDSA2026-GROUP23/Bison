@@ -54,6 +54,55 @@ public static class DbInitializer
             var tPhalacrocoraxCarboCarbo = new Taxon() { TaxonId = 45, dwc_TaxonID = "MSTSNM:Arter:c3cdcafa-f785-ea11-aa77-501ac539d1ea", VernacularName = "Storskarv", Parent = tPhalacrocoraxCarbo };
             var tPhalacrocoraxCarboSinensis = new Taxon() { TaxonId = 46, dwc_TaxonID = "MSTSNM:Arter:c4cdcafa-f785-ea11-aa77-501ac539d1ea", VernacularName = "Mellemskarv", Parent = tPhalacrocoraxCarbo };
 
+            tPelecaniformes.ScientificName = "Pelecaniformes";
+            tArdeidae.ScientificName = "Ardeidae";
+            tFregatidae.ScientificName = "Fregatidae";
+            tPelecanidae.ScientificName = "Pelecanidae";
+            tPhalacrocoracidae.ScientificName = "Phalacrocoracidae";
+            tSulidae.ScientificName = "Sulidae";
+            tThreskiornithidae.ScientificName = "Threskiornithidae";
+
+            tArdea.ScientificName = "Ardea";
+            tArdeola.ScientificName = "Ardeola";
+            tBotaurus.ScientificName = "Botaurus";
+            tBubulcus.ScientificName = "Bubulcus";
+            tEgretta.ScientificName = "Egretta";
+            tIxobrychus.ScientificName = "Ixobrychus";
+            tNycticorax.ScientificName = "Nycticorax";
+            tFregata.ScientificName = "Fregata";
+            tPelecanus.ScientificName = "Pelecanus";
+            tGulosus.ScientificName = "Gulosus";
+            tMicrocarbo.ScientificName = "Microcarbo";
+            tPhalacrocorax.ScientificName = "Phalacrocorax";
+            tMorus.ScientificName = "Morus";
+            tSula.ScientificName = "Sula";
+            tGeronticus.ScientificName = "Geronticus";
+            tPlatalea.ScientificName = "Platalea";
+            tPlegadis.ScientificName = "Plegadis";
+
+            tArdeaAlba.ScientificName = "Ardea alba";
+            tArdeaCinerea.ScientificName = "Ardea cinerea";
+            tArdeaIbis.ScientificName = "Ardea ibis";
+            tArdeaPurpurea.ScientificName = "Ardea purpurea";
+            tArdeolaRalloides.ScientificName = "Ardeola ralloides";
+            tBotaurusLentiginosus.ScientificName = "Botaurus lentiginosus";
+            tBotaurusMinutus.ScientificName = "Botaurus minutus";
+            tBotaurusStellaris.ScientificName = "Botaurus stellaris";
+            tEgrettaGarzetta.ScientificName = "Egretta garzetta";
+            tNycticoraxNycticorax.ScientificName = "Nycticorax nycticorax";
+            tFregataMagnificens.ScientificName = "Fregata magnificens";
+            tPelecanusCrispus.ScientificName = "Pelecanus crispus";
+            tGulosusAristotelis.ScientificName = "Gulosus aristotelis";
+            tMicrocarboPygmaeus.ScientificName = "Microcarbo pygmaeus";
+            tPhalacrocoraxCarbo.ScientificName = "Phalacrocorax carbo";
+            tMorusBassanus.ScientificName = "Morus bassanus";
+            tSulaLeucogaster.ScientificName = "Sula leucogaster";
+            tGeronticusEremita.ScientificName = "Geronticus eremita";
+            tPlataleaLeucorodia.ScientificName = "Platalea leucorodia";
+            tPlegadisFalcinellus.ScientificName = "Plegadis falcinellus";
+            tPhalacrocoraxCarboCarbo.ScientificName = "Phalacrocorax carbo carbo";
+            tPhalacrocoraxCarboSinensis.ScientificName = "Phalacrocorax carbo sinensis";
+
             var taxons = new List<Taxon>() { tPelecaniformes, tArdeidae, tFregatidae, tPelecanidae, tPhalacrocoracidae, tSulidae, tThreskiornithidae, tArdea, tArdeola, tBotaurus, tBubulcus, tEgretta, tIxobrychus, tNycticorax, tFregata, tPelecanus, tGulosus, tMicrocarbo, tPhalacrocorax, tMorus, tSula, tGeronticus, tPlatalea, tPlegadis, tArdeaAlba, tArdeaCinerea, tArdeaIbis, tArdeaPurpurea, tArdeolaRalloides, tBotaurusLentiginosus, tBotaurusMinutus, tBotaurusStellaris, tEgrettaGarzetta, tNycticoraxNycticorax, tFregataMagnificens, tPelecanusCrispus, tGulosusAristotelis, tMicrocarboPygmaeus, tPhalacrocoraxCarbo, tMorusBassanus, tSulaLeucogaster, tGeronticusEremita, tPlataleaLeucorodia, tPlegadisFalcinellus, tPhalacrocoraxCarboCarbo, tPhalacrocoraxCarboSinensis };
             foreach (var t in taxons) t.Parent?.Children.Add(t);
 

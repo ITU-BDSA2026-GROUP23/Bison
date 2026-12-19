@@ -13,6 +13,7 @@ public class ObModel : PageModel
     public List<ObservationDTO> Observations { get; set; }
     public List<CommentDTO> Comments { get; set; } = new();
     public List<ProposalDTO> Proposals { get; set; } = new();
+    public List<TaxonDTO> Taxons { get; set; } = new();
 
     public ObModel(IObservationService service, UserManager<IdentityUser> userManager)
     {
@@ -22,7 +23,7 @@ public class ObModel : PageModel
 
     public ActionResult OnGet(string id, [FromQuery] int page = 1)
     {
-        
+        Taxons = _service.GetTaxons();
         if (!string.IsNullOrEmpty(id))
         {
             Observations = _service.GetObservationsFromId(int.Parse(id), page);
@@ -66,6 +67,8 @@ public class ObModel : PageModel
 
         if (user == null || string.IsNullOrWhiteSpace(user.Email))
             return Forbid();
+
+        if (!_service.GetTaxons().Any(t => t.Id == taxonId)) return BadRequest("Invalid taxon ID.");
 
         _service.AddProposal(observationId, taxonId, text, user.Id, user.Email);
 

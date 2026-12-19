@@ -33,6 +33,17 @@
                        required
                        placeholder="Describe your observation..." />
 
+                <label for ="taxonId">Select Taxon:</label>
+                <select name="taxonId" id="taxonId">
+                    <option value="">No taxon selected</option>
+                    @foreach (var taxon in Model.Taxons)
+                    {
+                        <option value="@taxon.Id">
+                            @taxon.DisplayName (ID: @taxon.Id)
+                        </option>
+                    }
+                </select>
+
                 <input type="file"
                        name="image"
                        accept="image/jpeg,image/png,image/webp"
@@ -69,6 +80,18 @@
 
                         <small>
                             &mdash; @obs.Timestamp
+                            @if (obs.TaxonId.HasValue)
+                            {
+                                <text> | Taxon: </text>
+                                <a href="/search?taxonId=@obs.TaxonId.Value"
+                                    style="color: inherit !important; text-decoration: none !important;">
+                                    @(obs.TaxonName ?? $"#{obs.TaxonId}")
+                                </a>
+                            }
+                            else
+                            {
+                                <text> | No taxon assigned</text>
+                            }
                             @if (obs.ImageData != null && !string.IsNullOrEmpty(obs.ImageContentType))
                             {
                                 <text> | </text>
@@ -91,4 +114,22 @@
     {
         <em>There are no observations so far.</em>
     }
+
+    <div>
+        @if (Model.CurrentPage > 1)
+        {
+            <a href="?page=@(Model.CurrentPage - 1)">
+                Previous page
+            </a>
+        }
+
+        <span> | Page @Model.CurrentPage | </span>
+
+        @if (Model.Observations.Count == 32)
+        {
+            <a href="?page=@(Model.CurrentPage + 1)">
+                Next page
+            </a>
+        }
+    </div>
 </div>

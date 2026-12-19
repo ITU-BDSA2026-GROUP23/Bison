@@ -50,6 +50,7 @@ public class PostRepository : IPostRepository
         return context.Posts
             .OfType<Observation>()
             .Include(o => o.Author)
+            .Include(o => o.Taxon)
             .Where(o => o.Author.Name == author)
             .OrderByDescending(o => o.TimeStamp)
             .Skip((Math.Max(1, page) - 1) * 32)
@@ -63,6 +64,7 @@ public class PostRepository : IPostRepository
         return context.Posts
             .OfType<Observation>()
             .Include(o => o.Author)
+            .Include(o => o.Taxon)
             .Where(o => o.PostId == id)
             .ToList();
     }
@@ -97,6 +99,7 @@ public class PostRepository : IPostRepository
     return context.Posts
         .OfType<Observation>()
         .Include(o => o.Author)
+        .Include(o => o.Taxon)
         .OrderByDescending(o => o.TimeStamp)
         .AsEnumerable()
         .Where(o => o.Text.Contains(query, StringComparison.CurrentCultureIgnoreCase)
@@ -106,7 +109,7 @@ public class PostRepository : IPostRepository
         .ToList();
 }
 
-    public void AddObservation(string text, string identityUserID, string email, byte[]? imageData, string? imageContentType)
+    public void AddObservation(string text, string identityUserID, string email, byte[]? imageData, string? imageContentType, int? taxonId = null)
     {
         using var context = _factory.CreateDbContext();
         var author = context.Authors.FirstOrDefault(a => a.IdentityUserID == identityUserID);
@@ -116,13 +119,22 @@ public class PostRepository : IPostRepository
             throw new InvalidOperationException("A valid public username is required.");
         }
 
+        Taxon? taxon = null;
+
+        if (taxonId.HasValue)
+        {
+            taxon = context.Taxons.FirstOrDefault(t => t.TaxonId == taxonId.Value)
+                ?? throw new ArgumentException("Taxon not found.", nameof(taxonId));
+        }
+
         var observation = new Observation
         {
             Text = text,
             Author = author,
             TimeStamp = DateTime.Now,
             ImageData = imageData,
-            ImageContentType = imageContentType
+            ImageContentType = imageContentType,
+            Taxon = taxon
         };
         context.Posts.Add(observation);
         context.SaveChanges();
@@ -201,39 +213,47 @@ public class PostRepository : IPostRepository
     }
 
     public void ForgetUser(string identityUserId, bool keepObservations)
-{
-    using var context = _factory.CreateDbContext();
-
-    var author = context.Authors
-        .FirstOrDefault(a => a.IdentityUserID == identityUserId);
-
-    if (author == null)
-        return;
-
-    var userPosts = context.Posts
-        .Where(p => p.Author.AuthorId == author.AuthorId)
-        .ToList();
-
-    if (keepObservations)
     {
-        var postsToDelete = userPosts
-            .Where(p => p is Comment || p is Proposal)
+        using var context = _factory.CreateDbContext();
+
+        var author = context.Authors
+            .FirstOrDefault(a => a.IdentityUserID == identityUserId);
+
+        if (author == null)
+            return;
+
+        var userPosts = context.Posts
+            .Where(p => p.Author.AuthorId == author.AuthorId)
             .ToList();
 
-        context.Posts.RemoveRange(postsToDelete);
+        if (keepObservations)
+        {
+            var postsToDelete = userPosts
+                .Where(p => p is Comment || p is Proposal)
+                .ToList();
 
-        author.Name = "deleted user";
-        author.Email = "";
-        author.IdentityUserID = null;
+            context.Posts.RemoveRange(postsToDelete);
+
+            author.Name = "deleted user";
+            author.Email = "";
+            author.IdentityUserID = null;
+        }
+        else
+        {
+
+            context.Posts.RemoveRange(userPosts);
+
+            context.Authors.Remove(author);
+        }
+
+        context.SaveChanges();
     }
-    else
+
+    public List<Taxon> GetTaxons()
     {
-
-        context.Posts.RemoveRange(userPosts);
-
-        context.Authors.Remove(author);
+        using var context = _factory.CreateDbContext();
+        return context.Taxons
+            .AsNoTracking()
+            .ToList();
     }
-
-    context.SaveChanges();
-}
 }

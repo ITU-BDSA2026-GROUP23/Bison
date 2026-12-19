@@ -12,13 +12,16 @@ public interface IPostRepository
     List <Proposal> GetProposalsFromObservation(int observationId);
     List <Observation> GetAllObservations();
     List<Observation> SearchObservations(string query, int page);
+    List<Taxon> GetTaxons();
+
 
     void AddObservation(
         string text,
         string identityUserID,
         string email,
         byte[]? imageData,
-        string? imageContentType);
+        string? imageContentType,
+        int? taxonId = null);
 
     void AddComment(
         int observationId,
