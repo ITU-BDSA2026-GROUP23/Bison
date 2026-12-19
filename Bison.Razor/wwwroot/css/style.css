@@ -142,9 +142,16 @@ div.page ul.observations p {
   margin: 0;
 }
 
-div.page ul.observations li img {
-  float: left;
-  padding: 0 10px 0 0;
+div.page ul.observations li img, img.observation-image {
+    float: none;
+    display: block;
+    max-width: 200px;
+    max-height: 180px;
+    width: auto;
+    height: auto;
+    padding: 0;
+    margin: 8px 0 5px;
+    border-radius: 4px;
 }
 
 div.page ul.observations li small {
