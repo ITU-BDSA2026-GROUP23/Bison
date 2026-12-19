@@ -39,8 +39,11 @@ jobs:
 
       - name: Build with dotnet
         run: dotnet build --configuration Release
-
+        
       - name: Run tests
+        env:
+          Authentication__GitHub__ClientId: test-client-id
+          Authentication__GitHub__ClientSecret: test-client-secret
         run: dotnet test --configuration Release --no-build
 
       - name: dotnet publish
