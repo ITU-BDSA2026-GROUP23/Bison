@@ -450,4 +450,37 @@ public class PostRepositoryTests : IDisposable
             File.Delete(databasePath);
         }
     }
+
+    [Fact]
+    public void GetUserPosts_ContainsTaxonsLicensesAndObservationIds()
+    {
+        // Arrange
+        CreateUser("user-1", "heron_fan");
+        int observationId = repository.GetObservations(1)[0].PostId;
+        var picture = new byte[] { 137, 80, 78, 71 };
+
+        repository.AddObservation("My heron", "user-1", "heron_fan@itu.dk", picture, "image/png", license: "by_license.txt", taxonId: 26);
+
+        repository.AddComment(observationId, "My comment", "user-1", "heron_fan@itu.dk");
+
+        repository.AddProposal(observationId, 26, "My proposal", "user-1", "heron_fan@itu.dk");
+
+        var service = new ObservationService(repository, new TaxonFilterService());
+
+        // Act
+        var result = service.GetPostsFromIdentityUser("user-1");
+
+        // Assert
+        var observation = Assert.Single(result.Observations);
+        Assert.Equal("Fiskehejre", observation.TaxonName);
+        Assert.Equal(26, observation.TaxonId);
+        Assert.Equal("by_license.txt", observation.License);
+
+        var comment = Assert.Single(result.Comments);
+        Assert.Equal(observationId, comment.ObservationId);
+
+        var proposal = Assert.Single(result.Proposals);
+        Assert.Equal(observationId, proposal.ObservationId);
+        Assert.Equal(26, proposal.TaxonId);
+    }
 }
