@@ -2,6 +2,8 @@ using CommandLine;
 
 public static class CommandOptions
 {
+    // Turns the command-line arguments into one of the command classes below, using the CommandLine library.
+    // The library also checks the arguments and prints help or an error, so we do not have to parse args by hand.
     public static ParserResult<object> Parse(string[] args)
     {
         return Parser.Default.ParseArguments(
@@ -16,6 +18,8 @@ public static class CommandOptions
     }
 }
 
+// One class per command. [Verb] is the command name (like "observe"), and [Value(n)] is the n-th argument after it,
+// for example: observe "Heron at DR Byen" "DR Byen".
 [Verb("read")]
 public class ReadCommand
 {
