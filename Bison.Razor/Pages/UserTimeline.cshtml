@@ -62,10 +62,10 @@
 
                 <input type="checkbox"
                        name="LicenseAccepted"
-                       id="LicenseAgreement"
+                       id="licenseAgreement"
                        value="true" />
 
-                <label for="LicenseAgreement">I agree to add the selected license</label>
+                <label for="licenseAgreement">I agree to add the selected license</label>
                 (<a href='#' id="readLicense" target="_blank"> Read license</a>)
 
                 <button type="submit">Share</button>
@@ -98,10 +98,11 @@
 
                         <small>
                             &mdash; @ob.Timestamp
-                            @if (ob.ImageData != null && !string.IsNullOrEmpty(ob.ImageContentType))
+                            @if (ob.ImageData != null && !string.IsNullOrEmpty(
+                                 ob.ImageContentType) && !string.IsNullOrEmpty(ob.License))
                             {
                                 <text> | </text>
-                                <a href="/images/license.txt" target="_blank">View license</a>
+                                <a href="/images/@ob.License" target="_blank">View license</a>
                             }
                         </small>
 

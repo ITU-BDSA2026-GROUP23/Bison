@@ -33,10 +33,11 @@
 
                         <small>
                             &mdash; @obs.Timestamp
-                            @if (obs.ImageData != null && !string.IsNullOrEmpty(obs.ImageContentType))
+                            @if (obs.ImageData != null && !string.IsNullOrEmpty(
+                                 obs.ImageContentType) && !string.IsNullOrEmpty(obs.License))
                             {
                                 <text> | </text>
-                                <a href="/images/license.txt" target="_blank">View License</a>
+                                <a href="/images/@obs.License" target="_blank">View License</a>
                             }
                         </small>
                         
