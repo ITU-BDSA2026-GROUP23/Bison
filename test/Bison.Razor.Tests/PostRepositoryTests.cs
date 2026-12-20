@@ -483,4 +483,49 @@ public class PostRepositoryTests : IDisposable
         Assert.Equal(observationId, proposal.ObservationId);
         Assert.Equal(26, proposal.TaxonId);
     }
+
+    [Fact]
+    public void SearchObservations_TextMatch_ReturnsObservation()
+    {
+        // Act
+        var result = repository.SearchObservations("spoonbills", 1);
+
+        // Assert
+        Assert.Contains(result, o => o.Text == "About 30 spoonbills at the lagoon, seen through the scope.");
+    }
+
+    [Fact]
+    public void SearchObservations_AuthorMatch_ReturnsObservations()
+    {
+        // Act
+        var result = repository.SearchObservations("Roger Histand", 1);
+
+        // Assert
+        Assert.NotEmpty(result);
+        Assert.All(result, o => Assert.Equal("Roger Histand", o.Author.Name));
+    }
+
+    [Fact]
+    public void SearchObservations_DifferentCase_ReturnsSameResults()
+    {
+        // Act
+        var lowerCase = repository.SearchObservations("spoonbills", 1);
+        var upperCase = repository.SearchObservations("SPOONBILLS", 1);
+
+        // Assert
+        Assert.NotEmpty(lowerCase);
+        Assert.Equal(
+            lowerCase.Select(o => o.PostId),
+            upperCase.Select(o => o.PostId));
+    }
+
+    [Fact]
+    public void SearchObservations_UnknownQuery_ReturnsEmpty()
+    {
+        // Act
+        var result = repository.SearchObservations("nonexistent_xyz123", 1);
+
+        // Assert
+        Assert.Empty(result);
+    }
 }
