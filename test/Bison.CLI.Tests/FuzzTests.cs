@@ -18,6 +18,7 @@ public class FuzzTests
     [Fact]
     public async Task RandomPosts_GiveExpectedResults()
     {
+        // Arrange
         using var service = new RunningService(Directory.CreateTempSubdirectory().FullName);
         var client = service.Client;
         var random = new Random(42); // same seed every time so we can rerun it if it fails
@@ -27,6 +28,7 @@ public class FuzzTests
         var expectedComments = new Dictionary<int, List<string>>();
         var expectedProposals = new List<string>();
 
+        // Act
         for (int i = 0; i < 100; i++)
         {
             int kind = random.Next(3); 
@@ -86,6 +88,7 @@ public class FuzzTests
             }
         }
 
+        // Assert
         var observations = await client.GetFromJsonAsync<List<ObserveCheep>>("/observations");
         Assert.Equal(expectedObservations, observations!.Select(o => o.Observation));
 
