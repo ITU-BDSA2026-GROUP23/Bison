@@ -106,7 +106,7 @@ public class PostRepository : IPostRepository
         .ToList();
 }
 
-    public void AddObservation(string text, string identityUserID, string email, byte[]? imageData, string? imageContentType)
+    public void AddObservation(string text, string identityUserID, string email, byte[]? imageData, string? imageContentType, string? license)
     {
         using var context = _factory.CreateDbContext();
         var author = context.Authors.FirstOrDefault(a => a.IdentityUserID == identityUserID);
@@ -122,7 +122,8 @@ public class PostRepository : IPostRepository
             Author = author,
             TimeStamp = DateTime.Now,
             ImageData = imageData,
-            ImageContentType = imageContentType
+            ImageContentType = imageContentType,
+            License = license
         };
         context.Posts.Add(observation);
         context.SaveChanges();
