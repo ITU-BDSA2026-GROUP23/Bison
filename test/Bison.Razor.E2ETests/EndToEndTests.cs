@@ -14,6 +14,17 @@ public class EndToEndTests : PageTest
     private static readonly string DatabasePath = Path.Combine(Path.GetTempPath(), $"bison_e2e_{Guid.NewGuid()}.db");
     private Process server = null!;
 
+    private async Task UploadPicture()
+    {
+        await Page.GetByLabel("Picture").SetInputFilesAsync(
+            new FilePayload
+            {
+                Name = "bird.png",
+                MimeType = "image/png",
+                Buffer = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")
+            });
+    }
+
     [OneTimeSetUp]
     public async Task StartBison()
     {
@@ -271,5 +282,58 @@ public class EndToEndTests : PageTest
         await Expect(Page.GetByText(text)).ToBeVisibleAsync();
         await Page.GotoAsync($"{BaseUrl}/{username}");
         await Expect(Page.GetByText(text)).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task Share_ImageWithoutLicenseAcceptance_IsRejected()
+    {
+        // Arrange
+        await RegisterNewUser();
+        await UploadPicture();
+        await Page.GetByLabel("Choose a license:").SelectOptionAsync("by_license.txt");
+
+        await Page.Locator(".observationbox form").EvaluateAsync("form => { form.noValidate = true; }");
+
+        // Act
+        await ShareObservation("A heron without license acceptance");
+
+        // Assert
+        await Expect(Page.GetByText("You must accept the license when uploading an image.")).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task Share_ImageWithoutSelectedLicense_IsRejected()
+    {
+        // Arrange
+        await RegisterNewUser();
+        await UploadPicture();
+        await Page.GetByLabel("I agree to add the selected license").CheckAsync();
+
+        await Page.Locator(".observationbox form").EvaluateAsync("form => { form.noValidate = true; }");
+
+        // Act
+        await ShareObservation("A heron without a selected license");
+
+        // Assert
+        await Expect(Page.GetByText("You must select a valid license when uploading an image.")).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task Share_ImageWithInvalidLicense_IsRejected()
+    {
+        // Arrange
+        await RegisterNewUser();
+        await UploadPicture();
+
+        await Page.Locator("#selectedLicense").EvaluateAsync("select => select.add(new Option('Invalid license', 'invalid_license.txt'))");
+
+        await Page.GetByLabel("Choose a license:").SelectOptionAsync("invalid_license.txt");
+        await Page.GetByLabel("I agree to add the selected license").CheckAsync();
+
+        // Act
+        await ShareObservation("A heron with an invalid license");
+
+        // Assert
+        await Expect(Page.GetByText("You must select a valid license when uploading an image.")).ToBeVisibleAsync();
     }
 }
