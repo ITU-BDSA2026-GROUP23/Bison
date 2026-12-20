@@ -528,4 +528,37 @@ public class PostRepositoryTests : IDisposable
         // Assert
         Assert.Empty(result);
     }
+
+    [Fact]
+    public void SearchUsers_PartialUsername_ReturnsUser()
+    {
+        // Arrange
+        CreateUser("user-1", "heron_fan");
+
+        // Act
+        var result = userService.SearchUsers("heron");
+
+        // Assert
+        Assert.Contains("heron_fan", result);
+    }
+
+    [Fact]
+    public void SearchUsers_SeededAuthor_ReturnsAuthor()
+    {
+        // Act
+        var result = userService.SearchUsers("rogER hist");
+
+        // Assert
+        Assert.Contains("Roger Histand", result);
+    }
+
+    [Fact]
+    public void SearchUsers_UnknownUsername_ReturnsEmpty()
+    {
+        // Act
+        var result = userService.SearchUsers("nonexistent_xyz123");
+
+        // Assert
+        Assert.Empty(result);
+    }
 }
