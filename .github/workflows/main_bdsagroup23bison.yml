@@ -39,7 +39,10 @@ jobs:
 
       - name: Build with dotnet
         run: dotnet build --configuration Release
-        
+
+      - name: Install Playwright browser
+        run: pwsh test/Bison.Razor.E2ETests/bin/Release/net8.0/playwright.ps1 install --with-deps chromium
+
       - name: Run tests
         env:
           Authentication__GitHub__ClientId: test-client-id
@@ -87,4 +90,7 @@ jobs:
           app-name: 'bdsagroup23bison'
           slot-name: 'Production'
           package: publish
+
+      - name: Verify
+        run: curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors -o /dev/null ${{ steps.deploy-to-webapp.outputs.webapp-url }}
           
