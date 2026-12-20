@@ -57,7 +57,14 @@ public class ObModel : PageModel
         if (user == null || string.IsNullOrWhiteSpace(user.Email))
             return Forbid();
 
-        _service.AddComment(observationId, text, user.Id, user.Email);
+        try
+        {
+            _service.AddComment(observationId, text, user.Id, user.Email);
+        }
+        catch (ArgumentException ex) when (ex.ParamName == nameof(observationId))
+        {
+            return NotFound("Observation not found.");
+        }
 
         return RedirectToPage("/Ob", new { id = observationId });
     }
@@ -78,7 +85,14 @@ public class ObModel : PageModel
 
         if (!_service.GetTaxons().Any(t => t.Id == taxonId)) return BadRequest("Invalid taxon ID.");
 
-        _service.AddProposal(observationId, taxonId, text, user.Id, user.Email);
+        try
+        {
+            _service.AddProposal(observationId, taxonId, text, user.Id, user.Email);
+        }
+        catch (ArgumentException ex) when (ex.ParamName == nameof(observationId))
+        {
+            return NotFound("Observation not found.");
+        }
 
         return RedirectToPage("/Ob", new { id = observationId });
     }
