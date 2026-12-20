@@ -329,4 +329,27 @@ public class PostRepositoryTests : IDisposable
         Assert.Equal("bird_fan", userService.GetPublicName("user-2"));
     }
 
+    [Fact]
+    public void AddObservation_DifferentLicenses_AreSavedCorrectly()
+    {
+        // Arrange
+        CreateUser("user-1", "heron_fan");
+        var picture = new byte[] { 137, 80, 78, 71 };
+
+        // Act
+        repository.AddObservation("First picture", "user-1", "heron_fan@itu.dk", picture, "image/png", license: "by_license.txt");
+
+        repository.AddObservation("Second picture", "user-1", "heron_fan@itu.dk", picture, "image/png", license: "by-nc_license.txt");
+
+        repository.AddObservation("Third picture", "user-1", "heron_fan@itu.dk", picture, "image/png", license: "by-nc-nd_license.txt");
+
+        // Assert
+        var observations = repository.GetObservationsFromAuthor("heron_fan", 1);
+
+        Assert.Equal(3, observations.Count);
+        Assert.Equal("by_license.txt", observations.Single(o => o.Text == "First picture").License);
+        Assert.Equal("by-nc_license.txt", observations.Single(o => o.Text == "Second picture").License);
+        Assert.Equal("by-nc-nd_license.txt", observations.Single(o => o.Text == "Third picture").License);
+    }
+
 }
