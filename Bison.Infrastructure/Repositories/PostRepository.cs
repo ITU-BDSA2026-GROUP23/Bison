@@ -209,6 +209,7 @@ public class PostRepository : IPostRepository
         return context.Posts
             .Include(p => p.Author)
             .Include(p => (p as Proposal)!.Taxon)
+            .Include(p => (p as Observation)!.Taxon)
             .Where(p => p.Author.IdentityUserID == identityUserId)
             .OrderByDescending(p => p.TimeStamp)
             .ToList();
