@@ -382,4 +382,25 @@ public class PostRepositoryTests : IDisposable
         Assert.Empty(repository.GetPostsFromIdentityUser("user-1"));
     }
 
+    [Fact]
+    public void SeedDatabase_RepeatedCalls_DoNotDuplicateData()
+    {
+        // Arrange
+        var options = new DbContextOptionsBuilder<BisonDBContext>().UseSqlite(connection).Options;
+
+        using var context = new BisonDBContext(options);
+
+        var authors = context.Authors.Count();
+        var posts = context.Posts.Count();
+        var taxons = context.Taxons.Count();
+
+        // Act
+        DbInitializer.SeedDatabase(context);
+        DbInitializer.SeedDatabase(context);
+
+        // Assert
+        Assert.Equal(authors, context.Authors.Count());
+        Assert.Equal(posts, context.Posts.Count());
+        Assert.Equal(taxons, context.Taxons.Count());
+    }
 }
