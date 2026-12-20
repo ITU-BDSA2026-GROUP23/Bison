@@ -97,7 +97,7 @@ public class ObservationService : IObservationService
         return dateTime.ToString("MM/dd/yy H:mm:ss");
     }
 
-    public void AddObservation(string text, string identityUserID, string email, byte[]? imageData, string? imageContentType, int? taxonId = null)
+    public void AddObservation(string text, string identityUserID, string email, byte[]? imageData, string? imageContentType, string? license = null, int? taxonId = null)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -127,6 +127,7 @@ public class ObservationService : IObservationService
         email,
         imageData,
         imageContentType,
+        license,
         taxonId);
     }
 
@@ -228,16 +229,17 @@ public class ObservationService : IObservationService
     }
 
     private static ObservationDTO ToObservationDTO(Observation o)
-    {
-        return new ObservationDTO(
-            o.Author.Name,
-            o.Text,
-            o.TimeStamp.ToString("MM/dd/yy H:mm:ss"),
-            o.ImageData,
-            o.ImageContentType,
-            o.PostId,
-            o.Taxon?.TaxonId,
-            o.Taxon?.VernacularName ?? o.Taxon?.ScientificName
-        );
-    }
+{
+    return new ObservationDTO(
+        o.Author.Name,
+        o.Text,
+        o.TimeStamp.ToString("MM/dd/yy H:mm:ss"),
+        o.ImageData,
+        o.ImageContentType,
+        o.PostId,
+        o.License,
+        o.Taxon?.TaxonId,
+        o.Taxon?.VernacularName ?? o.Taxon?.ScientificName
+    );
+}
 }

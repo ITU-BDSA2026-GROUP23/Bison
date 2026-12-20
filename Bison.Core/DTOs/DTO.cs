@@ -7,6 +7,7 @@ public record ObservationDTO(
     byte[]? ImageData,
     string? ImageContentType,
     int PostId,
+    string? License = null,
     int? TaxonId = null,
     string? TaxonName = null
 );
