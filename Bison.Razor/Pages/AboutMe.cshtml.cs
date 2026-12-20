@@ -7,6 +7,7 @@ using Bison.Core.Interfaces;
 
 namespace Bison.Razor.Pages;
 
+// [Authorize] means only logged-in users can open this page. Others are sent to the login page.
 [Authorize]
 public class AboutMeModel : PageModel
 {
@@ -24,6 +25,7 @@ public class AboutMeModel : PageModel
     public List<CommentDTO> Comments { get; set; } = new();
     public List<ProposalDTO> Proposals { get; set; } = new();
 
+    // Gets the services and the Identity managers through dependency injection.
     public AboutMeModel(
         IObservationService service,
         UserManager<IdentityUser> userManager,
@@ -36,6 +38,8 @@ public class AboutMeModel : PageModel
         _userService = userService;
     }
 
+    // Shows the logged-in user's username, email and all their observations, comments and proposals,
+    // so users can see all the personal data we store about them (GDPR).
     public async Task<IActionResult> OnGetAsync()
     {
         var user = await _userManager.GetUserAsync(User);
@@ -56,6 +60,8 @@ public class AboutMeModel : PageModel
         return Page();
     }
 
+    // Runs when the user clicks "Forget me!": removes their posts and data, deletes their login account and logs them out.
+    // keepObservations decides if their observations are deleted or kept under "deleted user".
     public async Task<IActionResult> OnPostForgetMeAsync(bool keepObservations)
     {
     var user = await _userManager.GetUserAsync(User);

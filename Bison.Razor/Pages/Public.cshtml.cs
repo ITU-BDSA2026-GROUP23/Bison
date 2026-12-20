@@ -22,12 +22,15 @@ public class PublicModel : PageModel
 
     public int CurrentPage { get; set; } = 1;
 
+    // Gets the observation service and the user manager through dependency injection.
     public PublicModel(IObservationService service, UserManager<IdentityUser> userManager)
         {
             _service = service;
             _userManager = userManager;
         }
 
+    // Shows one page of the public timeline. If a search word (q) or a taxon is given in the URL,
+    // only the matching observations are shown, so search, taxon filter and timeline share one page.
     public ActionResult OnGet([FromQuery] int page = 1,[FromQuery] int? taxonId = null, [FromQuery] string? q = null)
     {
         Taxons = _service.GetTaxons();
@@ -42,6 +45,10 @@ public class PublicModel : PageModel
         return Page();
     }
 
+    // Saves a new observation from the form. Only logged-in users can post.
+    // A picture needs an accepted, valid license, must be max 5 MB, and its first bytes must show it is a
+    // JPEG, PNG or WebP, because the file type the browser sends can be faked.
+    // Redirects afterwards, so refreshing the page does not post the observation again.
     public async Task<IActionResult> OnPostAsync(string text, IFormFile? image, int? taxonId = null)
     {
         if (User.Identity?.IsAuthenticated != true){

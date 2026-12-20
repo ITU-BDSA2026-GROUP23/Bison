@@ -32,6 +32,7 @@ namespace Bison.Razor.Areas.Identity.Pages.Account
         private readonly ILogger<ExternalLoginModel> _logger;
         private readonly IUserService _userService;
 
+        // Gets the Identity managers, the logger and the user service through dependency injection.
         public ExternalLoginModel(
             SignInManager<IdentityUser> signInManager,
             UserManager<IdentityUser> userManager,
@@ -90,8 +91,10 @@ namespace Bison.Razor.Areas.Identity.Pages.Account
             public string Email { get; set; }
         }
         
+        // Sends anyone who opens this page directly back to the login page, because it is only used during GitHub login.
         public IActionResult OnGet() => RedirectToPage("./Login");
 
+        // Runs when the user clicks the GitHub button: sends them to GitHub to log in, and tells GitHub to come back to OnGetCallbackAsync.
         public IActionResult OnPost(string provider, string returnUrl = null)
         {
             // Request a redirect to the external login provider.
@@ -100,6 +103,10 @@ namespace Bison.Razor.Areas.Identity.Pages.Account
             return new ChallengeResult(provider, properties);
         }
 
+        // Runs when GitHub sends the user back after login.
+        // Known users are logged in, and get their GitHub username as public name if they do not have one yet.
+        // New users get an account with their verified GitHub email and GitHub username. If a step fails,
+        // the new account is deleted again, so no half-created accounts are left behind.
         public async Task<IActionResult> OnGetCallbackAsync(string returnUrl = null, string remoteError = null)
         {
             returnUrl = returnUrl ?? Url.Content("~/");
@@ -219,6 +226,7 @@ namespace Bison.Razor.Areas.Identity.Pages.Account
             }
         }
 
+        // Left over from the Identity template and not used anymore, because OnGetCallbackAsync creates the user with "new IdentityUser".
         private IdentityUser CreateUser()
         {
             try
@@ -233,6 +241,7 @@ namespace Bison.Razor.Areas.Identity.Pages.Account
             }
         }
 
+        // From the Identity template: gets the part of the user store that handles emails, and fails early if it is missing.
         private IUserEmailStore<IdentityUser> GetEmailStore()
         {
             if (!_userManager.SupportsUserEmail)
