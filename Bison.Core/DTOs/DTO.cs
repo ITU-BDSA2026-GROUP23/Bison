@@ -15,7 +15,8 @@ public record ObservationDTO(
 public record CommentDTO(
     string Author,
     string Text,
-    string Timestamp
+    string Timestamp,
+    int? ObservationId = null
 );
 
 public record ProposalDTO(
@@ -23,7 +24,8 @@ public record ProposalDTO(
     string Text,
     string Timestamp,
     string TaxonName,
-    int? TaxonId = null
+    int? TaxonId = null,
+    int? ObservationId = null
 );
 
 public record TaxonDTO(

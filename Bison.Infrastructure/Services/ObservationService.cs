@@ -191,7 +191,8 @@ public class ObservationService : IObservationService
             .Select(c => new CommentDTO(
                 c.Author.Name,
                 c.Text,
-                c.TimeStamp.ToString("MM/dd/yy H:mm:ss")
+                c.TimeStamp.ToString("MM/dd/yy H:mm:ss"),
+                c.Observation?.PostId
             )).ToList();
 
         var proposals = posts
@@ -200,8 +201,13 @@ public class ObservationService : IObservationService
                 p.Author.Name,
                 p.Text,
                 p.TimeStamp.ToString("MM/dd/yy H:mm:ss"),
-                p.Taxon?.VernacularName ?? p.Taxon?.ScientificName ?? p.Taxon?.dwc_TaxonID ?? "Unknown taxon",
-                p.Taxon?.TaxonId)).ToList();
+                p.Taxon?.VernacularName
+                    ?? p.Taxon?.ScientificName
+                    ?? p.Taxon?.dwc_TaxonID
+                    ?? "Unknown taxon",
+                p.Taxon?.TaxonId,
+                p.Observation?.PostId
+            )).ToList();
 
         return new UserPostsDTO(
             author == null ? null : new AuthorDTO(author.Name, author.Email),

@@ -369,4 +369,28 @@ public class EndToEndTests : PageTest
         await Page.GotoAsync($"{BaseUrl}/search?q={Uri.EscapeDataString(text)}");
         await Expect(observation.GetByRole(AriaRole.Link, new() { Name = "View license" })).ToHaveAttributeAsync("href", "/images/by-nc_license.txt");
     }
+    [Test]
+    public async Task AboutMe_CommentsAndProposals_LinkToObservation()
+    {
+        // Arrange
+        await RegisterNewUser();
+        var comment = $"My comment {Guid.NewGuid()}";
+        var proposal = $"My proposal {Guid.NewGuid()}";
+
+        await Page.GotoAsync($"{BaseUrl}/ob/1");
+
+        await Page.GetByLabel("Comment").FillAsync(comment);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Add Comment" }).ClickAsync();
+
+        await Page.GetByLabel("Proposal").FillAsync(proposal);
+        await Page.GetByLabel("Proposed taxon").SelectOptionAsync("26");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Add Proposal" }).ClickAsync();
+
+        // Act
+        await Page.GotoAsync($"{BaseUrl}/AboutMe");
+
+        // Assert
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = comment })).ToHaveAttributeAsync("href", "/ob/1");
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = proposal })).ToHaveAttributeAsync("href", "/ob/1");
+    }
 }
