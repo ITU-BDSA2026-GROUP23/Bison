@@ -21,8 +21,10 @@
 </head>
 <body>
 <div class=page>
-    <h1><img src="/images/icon1.png" alt="Icon1"/>Bison</h1>
-    <div class=navigation>
+    <header>
+        <h1><img src="/images/icon1.png" alt="Icon1"/>Bison</h1>
+    </header>
+    <div class=navigation role="navigation">
         @if (User.Identity.IsAuthenticated)
         {
             <div>
@@ -39,7 +41,8 @@
                         name="q"
                         maxlength="200"
                         required
-                        placeholder="Search for something..." />
+                        placeholder="Search for something..."
+                        aria-label="Search" />
 
                     <button type="submit">Search</button>
                 </form>
@@ -56,7 +59,8 @@
                         name="q"
                         maxlength="200"
                         required
-                        placeholder="Search for something..." />
+                        placeholder="Search for something..."
+                        aria-label="Search" />
 
                     <button type="submit">Search</button>
                 </form>
@@ -64,10 +68,10 @@
         }
     </div>
 
-    <div class=body>
+    <div class=body role="main">
             @RenderBody()
     </div>
-    <div class=footer>
+    <div class=footer role="contentinfo">
         Bison &mdash; An ASP.NET Application
     </div>
 </div>
