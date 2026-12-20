@@ -207,6 +207,7 @@ public class PostRepository : IPostRepository
         using var context = _factory.CreateDbContext();
         return context.Posts
             .Include(p => p.Author)
+            .Include(p => (p as Proposal)!.Taxon)
             .Where(p => p.Author.IdentityUserID == identityUserId)
             .OrderByDescending(p => p.TimeStamp)
             .ToList();
