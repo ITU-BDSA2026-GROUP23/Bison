@@ -43,7 +43,8 @@
                        name="text"
                        maxlength="2000"
                        required
-                       placeholder="Describe your observation..." />
+                       placeholder="Describe your observation..."
+                       aria-label="Description" />
 
                 <label for="taxonId">Taxon (optional)</label>
 
@@ -59,11 +60,12 @@
                 </select>
 
                 <input type="file"
-                       name="image"
-                       accept="image/jpeg,image/png,image/webp"
-                       onchange="document.getElementById('licenseAgreement').required = this.files.length > 0;
-                       document.getElementById('selectedLicense').required = this.files.length > 0;"  />
-                
+                    name="image"
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-label="Picture"
+                    onchange="document.getElementById('licenseAgreement').required = this.files.length > 0;
+                                document.getElementById('selectedLicense').required = this.files.length > 0;" />
+
                 <label for="selectedLicense">Choose a license:</label>
 
                 <select name="SelectedLicense" id="selectedLicense">
