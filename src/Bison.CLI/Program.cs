@@ -2,6 +2,7 @@
 using System.Net.Http.Json;
 using CommandLine;
 
+// Reads the command and its arguments with the CommandLine library. Stops if the command is wrong or --help is used.
 var result = CommandOptions.Parse(args);
 
 if (result is not Parsed<object> parsed)
@@ -9,6 +10,8 @@ if (result is not Parsed<object> parsed)
     return;
 }
 
+// The CLI does not read the CSV files itself. It sends HTTP requests to the CSV database web service,
+// which must be running on this address (the port from Bison.CSVDBService's launchSettings.json).
 var baseURL = "http://localhost:5090";
 
 using HttpClient client = new();
@@ -21,6 +24,8 @@ client.BaseAddress = new Uri(baseURL);
 
 UserInterface ui = new UserInterface();
 
+// Runs the chosen command: read commands send a GET and print the result, write commands send a POST.
+// The author is always the name of the user logged in on the computer.
 switch (parsed.Value)
 {
     case ReadCommand:
@@ -72,6 +77,7 @@ switch (parsed.Value)
         ui.PrintProposals(proposals);
         break;
 
+    // The web service has no location endpoint, so all observations are fetched and filtered here.
     case LocationCommand location:
         var allObservations =
             await client.GetFromJsonAsync<List<ObserveCheep>>("observations");
@@ -83,6 +89,7 @@ switch (parsed.Value)
         break;
 }
 
+// The data the CLI sends to the web service (turned into JSON automatically).
 public record ObservationRequest(
     string Author,
     string Observation,
@@ -98,6 +105,7 @@ public record ProposalRequest(
     string TaxonId,
     int ObservationId);
 
+// The data the CLI gets back from the web service and prints. The timestamps are Unix time in seconds.
 public record ObserveCheep(
     string Author,
     string Observation,

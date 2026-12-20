@@ -30,23 +30,30 @@ public class EndToEndTests
     [Fact]
     public void Read_WithSeededData_PrintsExpectedText()
     {
+        // Arrange
         var workDir = Directory.CreateTempSubdirectory();
         File.WriteAllText(Path.Combine(workDir.FullName, "bison_observe_cli_db.csv"),
             "Author,Observation,Timestamp,id,Location\r\nropf,A bird at DR Byen,1690891760,1,DR Byen\r\n");
         using var service = new RunningService(workDir.FullName);
-        
+
+        // Act
         string output = RunBison(workDir.FullName, "read");
 
+        // Assert
         Assert.Contains("ropf @ A bird at DR Byen: 08-01 12:09:20 (id: 1, Location: DR Byen)", output);
     }
 
     [Fact]
     public void Observe_Penguin_IsStoredWithCorrectValues()
     {
+        // Arrange
         var workDir = Directory.CreateTempSubdirectory();
         using var service = new RunningService(workDir.FullName);
+
+        // Act
         RunBison(workDir.FullName, "observe", "Penguin", "Antarctica");
 
+        // Assert
         string csv = File.ReadAllText(Path.Combine(workDir.FullName, "bison_observe_cli_db.csv"));
         Assert.Contains("Penguin", csv);
         Assert.Contains(Environment.UserName, csv);
@@ -56,15 +63,18 @@ public class EndToEndTests
     [Fact]
     public void Location_PrintsOnlyMatchingObservations()
     {
+        // Arrange
         var workDir = Directory.CreateTempSubdirectory();
         File.WriteAllText(Path.Combine(workDir.FullName, "bison_observe_cli_db.csv"),
             "Author,Observation,Timestamp,id,Location\r\n" +
             "ropf,A bird at DR Byen,1690891760,1,DR Byen\r\n" +
             "adho,A duck at Fælledparken,1690891761,2,Fælledparken\r\n");
         using var service = new RunningService(workDir.FullName);
-        
+
+        // Act
         string output = RunBison(workDir.FullName, "location", "DR Byen");
 
+        // Assert
         Assert.Contains("ropf", output);
         Assert.DoesNotContain("adho", output);
     }

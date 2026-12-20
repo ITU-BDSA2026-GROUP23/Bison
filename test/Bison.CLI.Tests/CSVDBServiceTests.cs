@@ -11,11 +11,14 @@ public class CSVDBServiceTests
     [Fact]
     public async Task GetObservations_ReturnsOkAndList()
     {
+        // Arrange
         using var service = new RunningService(Directory.CreateTempSubdirectory().FullName);
         await service.Client.PostAsJsonAsync("/observation", new ObservationRequest("ropf", "A bird at DR Byen", "DR Byen"));
 
+        // Act
         var response = await service.Client.GetAsync("/observations");
 
+        // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var observations = await response.Content.ReadFromJsonAsync<List<ObserveCheep>>();
         Assert.NotNull(observations);
@@ -27,22 +30,28 @@ public class CSVDBServiceTests
     [Fact]
     public async Task PostObservation_ReturnsOk()
     {
+        // Arrange
         using var service = new RunningService(Directory.CreateTempSubdirectory().FullName);
 
+        // Act
         var response = await service.Client.PostAsJsonAsync("/observation", new ObservationRequest("emili", "Heron", "DR Byen"));
 
+        // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]
     public async Task Comment_OnExistingObservation_CanBeReadBack()
     {
+        // Arrange
         using var service = new RunningService(Directory.CreateTempSubdirectory().FullName);
         await service.Client.PostAsJsonAsync("/observation", new ObservationRequest("emili", "Heron", "DR Byen"));
 
+        // Act
         var response = await service.Client.PostAsJsonAsync("/comment", new CommentRequest("nikolai", "nice bird", "1"));
         var comments = await service.Client.GetFromJsonAsync<List<CommentCheep>>("/comments/1");
 
+        // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(comments);
         Assert.Single(comments);
@@ -52,22 +61,28 @@ public class CSVDBServiceTests
     [Fact]
     public async Task Comment_OnNonExistingObservation_IsRejected()
     {
+        // Arrange
         using var service = new RunningService(Directory.CreateTempSubdirectory().FullName);
 
+        // Act
         var response = await service.Client.PostAsJsonAsync("/comment", new CommentRequest("nikolai", "nice bird", "99999"));
 
+        // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
     public async Task Proposal_WithValidTaxon_CanBeReadBack()
     {
+        // Arrange
         using var service = new RunningService(Directory.CreateTempSubdirectory().FullName);
         await service.Client.PostAsJsonAsync("/observation", new ObservationRequest("emili", "Heron", "DR Byen"));
 
+        // Act
         var response = await service.Client.PostAsJsonAsync("/proposal", new ProposalRequest("patrick", ArdeaCinereaId, 1));
         var proposals = await service.Client.GetFromJsonAsync<List<ProposalCheep>>("/proposals");
 
+        // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(proposals);
         Assert.Single(proposals);
@@ -77,11 +92,14 @@ public class CSVDBServiceTests
     [Fact]
     public async Task Proposal_WithInvalidTaxon_IsRejected()
     {
+        // Arrange
         using var service = new RunningService(Directory.CreateTempSubdirectory().FullName);
         await service.Client.PostAsJsonAsync("/observation", new ObservationRequest("emili", "Heron", "DR Byen"));
 
+        // Act
         var response = await service.Client.PostAsJsonAsync("/proposal", new ProposalRequest("patrick", "not-a-taxon", 1));
 
+        // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }
