@@ -352,4 +352,34 @@ public class PostRepositoryTests : IDisposable
         Assert.Equal("by-nc-nd_license.txt", observations.Single(o => o.Text == "Third picture").License);
     }
 
+    [Fact]
+    public void AddComment_UnknownObservation_Throws()
+    {
+        // Arrange
+        CreateUser("user-1", "heron_fan");
+        int observationId = int.MaxValue;
+
+        // Act
+        var act = () => repository.AddComment(observationId, "Nice spot!", "user-1", "heron_fan@itu.dk");
+
+        // Assert
+        Assert.Throws<ArgumentException>(act);
+        Assert.Empty(repository.GetPostsFromIdentityUser("user-1"));
+    }
+
+    [Fact]
+    public void AddProposal_UnknownObservation_Throws()
+    {
+        // Arrange
+        CreateUser("user-1", "heron_fan");
+        int observationId = int.MaxValue;
+
+        // Act
+        var act = () => repository.AddProposal(observationId, 26, "A grey heron", "user-1", "heron_fan@itu.dk");
+
+        // Assert
+        Assert.Throws<ArgumentException>(act);
+        Assert.Empty(repository.GetPostsFromIdentityUser("user-1"));
+    }
+
 }

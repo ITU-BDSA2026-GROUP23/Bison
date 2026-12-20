@@ -148,7 +148,7 @@ public class PostRepository : IPostRepository
         var observation = context.Posts
             .OfType<Observation>()
             .FirstOrDefault(o => o.PostId == observationId)
-            ?? throw new ArgumentException("Observation not found.");
+            ?? throw new ArgumentException("Observation not found.", nameof(observationId));
 
         var author = context.Authors.FirstOrDefault(a => a.IdentityUserID == identityUserID);
 
@@ -176,7 +176,7 @@ public class PostRepository : IPostRepository
         var observation = context.Posts
             .OfType<Observation>()
             .FirstOrDefault(o => o.PostId == observationId)
-            ?? throw new ArgumentException("Observation not found.");
+            ?? throw new ArgumentException("Observation not found.", nameof(observationId));
 
         var taxon = context.Taxons
             .FirstOrDefault(t => t.TaxonId == taxonId)
