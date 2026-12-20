@@ -43,7 +43,8 @@
                        name="text"
                        maxlength="2000"
                        required
-                       placeholder="Describe your observation..." />
+                       placeholder="Describe your observation..."
+                       aria-label="Description" />
 
                 <label for="taxonId">Taxon (optional)</label>
 
@@ -61,6 +62,7 @@
                 <input type="file"
                        name="image"
                        accept="image/jpeg,image/png,image/webp"
+                       aria-label="Picture"
                        onchange="document.getElementById('license').required = this.files.length > 0;" />
 
                 <input type="checkbox"
