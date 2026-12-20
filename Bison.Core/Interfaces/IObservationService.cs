@@ -19,7 +19,9 @@ public interface IObservationService
         string identityUserID,
         string email,
         byte[]? imageData,
-        string? imageContentType);
+        string? imageContentType,
+        string? license
+        );
 
     void AddComment(
         int observationId,

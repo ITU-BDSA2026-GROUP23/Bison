@@ -101,7 +101,7 @@ public class ObservationService : IObservationService
         return dateTime.ToString("MM/dd/yy H:mm:ss");
     }
 
-    public void AddObservation(string text, string identityUserID, string email, byte[]? imageData, string? imageContentType)
+    public void AddObservation(string text, string identityUserID, string email, byte[]? imageData, string? imageContentType, string? license)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -130,7 +130,9 @@ public class ObservationService : IObservationService
         identityUserID,
         email,
         imageData,
-        imageContentType);
+        imageContentType,
+        license
+        );
     }
 
     public void AddComment(int observationId,string text,string identityUserID,string email)
