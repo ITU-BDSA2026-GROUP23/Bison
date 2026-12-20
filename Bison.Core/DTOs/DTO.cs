@@ -6,8 +6,8 @@ public record ObservationDTO(
     string Timestamp,
     byte[]? ImageData,
     string? ImageContentType,
-    int PostId
-    
+    int PostId,
+    string? License = null
 );
 
 public record CommentDTO(
