@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -7,20 +6,12 @@ public class BisonDBContextFactory
 {
     public BisonDBContext CreateDbContext(string[] args)
     {
-        var currentDirectory = Directory.GetCurrentDirectory();
-
-        var razorDirectory = Directory.Exists(
-            Path.Combine(currentDirectory, "Bison.Razor"))
-            ? Path.Combine(currentDirectory, "Bison.Razor")
-            : currentDirectory;
-
         var databasePath =
             Environment.GetEnvironmentVariable("BISONDBPATH");
 
         if (string.IsNullOrWhiteSpace(databasePath))
         {
-            databasePath = Path.Combine(
-                razorDirectory, "data", "bison.db");
+            databasePath = Path.Combine(Path.GetTempPath(), "bison.db");
         }
 
         var options = new DbContextOptionsBuilder<BisonDBContext>()

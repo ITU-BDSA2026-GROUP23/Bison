@@ -38,9 +38,9 @@ builder.Services.AddRazorPages(options =>
 });
 var databasePath = Environment.GetEnvironmentVariable("BISONDBPATH");
 
-if (string.IsNullOrEmpty(databasePath))
+if (string.IsNullOrWhiteSpace(databasePath))
 {
-    databasePath = "./data/bison.db";//Path.Combine(Path.GetTempPath(), "bison.db");
+    databasePath = Path.Combine(Path.GetTempPath(), "bison.db");
 }
 
 builder.Services.AddSingleton<IObservationService, ObservationService>();
