@@ -7,6 +7,7 @@ public class UserService : IUserService
 {
     private readonly IDbContextFactory<BisonDBContext> _factory;
 
+    // Usernames that are not allowed, because a user's timeline is at /<username> and these would clash with our pages.
     private static readonly HashSet<string> ReservedNames =
         new(StringComparer.OrdinalIgnoreCase)
         {
@@ -14,11 +15,14 @@ public class UserService : IUserService
             "Public", "UserTimeline", "Error"
         };
 
+    // Gets a factory instead of one database context, so every method can open its own short-lived context.
     public UserService(IDbContextFactory<BisonDBContext> factory)
     {
         _factory = factory;
     }
 
+    // Returns the usernames that contain the search word, sorted by name, for the search page.
+    // "deleted user" and names with "@" are left out, so deleted users and email addresses are never shown.
     public List<string> SearchUsers(string query)
     {
         if (string.IsNullOrWhiteSpace(query))
@@ -38,6 +42,8 @@ public class UserService : IUserService
             .ToList();
     }
 
+    // Returns the public username of a logged-in user, or null if they have not chosen one yet.
+    // Names with "@" count as not chosen, so an email address is never used as a public name.
     public string? GetPublicName(string identityUserId)
     {
         using var context = _factory.CreateDbContext();
@@ -50,6 +56,9 @@ public class UserService : IUserService
             .SingleOrDefault();
     }
 
+    // Saves the user's public username and email, and creates the author if it does not exist yet.
+    // Returns null if it worked, or an error message the page can show if the name is invalid, reserved or taken.
+    // Error code 2067 is SQLite's "unique" error, which happens if two users take the same name at the same time.
     public string? SavePublicName(string identityUserId, string email, string publicName)
     {
         var name = publicName.Trim();
@@ -95,6 +104,7 @@ public class UserService : IUserService
         }
     }
 
+    // Returns true if any user already has this username, ignoring upper and lower case.
     public bool IsUsernameTaken(string username)
     {
         using var context = _factory.CreateDbContext();

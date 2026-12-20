@@ -8,6 +8,8 @@ public class Observation : Post
     public string? ImageContentType { get; set; }
     public string? License { get; set; }
     
+    // Returns the taxon of this observation. It exists because the verified Dafny filter calls it ({:extern}),
+    // and the Dafny code only knows the methods declared in Filter.dfy. Observations without a taxon are removed before the filter runs.
     public Taxon getTaxon()
     {
         return Taxon;

@@ -18,6 +18,7 @@ public class SearchModel : PageModel
 
     public string Query { get; set; } = "";
 
+    // Gets the observation service and the user service through dependency injection.
     public SearchModel(
         IObservationService service,
         IUserService userService)
@@ -26,6 +27,9 @@ public class SearchModel : PageModel
         _userService = userService;
     }
 
+    // Shows the search results: matching taxons, users and observations for the search word (q).
+    // If the word is the exact name of one taxon (like "Fiskehejre"), it jumps straight to that taxon's
+    // observations, so users can search for a species by name. An unknown taxon id gives "not found".
     public IActionResult OnGet(string? q, int? taxonId, [FromQuery] int page = 1)
     {
         CurrentPage = Math.Max(1, page);

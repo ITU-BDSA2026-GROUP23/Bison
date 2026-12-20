@@ -15,12 +15,15 @@ public class ObModel : PageModel
     public List<ProposalDTO> Proposals { get; set; } = new();
     public List<TaxonDTO> Taxons { get; set; } = new();
 
+    // Gets the observation service and the user manager through dependency injection.
     public ObModel(IObservationService service, UserManager<IdentityUser> userManager)
     {
         _service = service;
         _userManager = userManager;
     }
 
+    // Shows one observation with its comments and proposals (/ob/{id}), or all observations if no id is given.
+    // The id is read as text, so a wrong id like "abc" or one that does not exist gives "not found" instead of an error.
     public ActionResult OnGet(string? id, [FromQuery] int page = 1)
     {
         Taxons = _service.GetTaxons();
@@ -44,6 +47,8 @@ public class ObModel : PageModel
         return Page();
     }
 
+    // Saves a new comment from the comment form. Only logged-in users can comment.
+    // It has its own name (OnPostComment), so the page can have two forms: one for comments and one for proposals.
     public async Task<IActionResult> OnPostCommentAsync(int observationId, string text)
     {
         if (User.Identity?.IsAuthenticated != true)
@@ -69,6 +74,8 @@ public class ObModel : PageModel
         return RedirectToPage("/Ob", new { id = observationId });
     }
 
+    // Saves a new proposal from the proposal form. Only logged-in users can make proposals.
+    // The taxon is checked against our taxon list first, so a faked form cannot save a taxon that does not exist.
     public async Task<IActionResult> OnPostProposalAsync(int observationId, int taxonId, string text)
     {
         if (User.Identity?.IsAuthenticated != true)

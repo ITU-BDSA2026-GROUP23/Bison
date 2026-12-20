@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.ApplicationModels;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+// The extra routes /obs and /obs/{author} show the same pages as / and /{author}.
 builder.Services.AddRazorPages(options =>
 {
     options.Conventions.AddPageRouteModelConvention("/Public", model =>
@@ -36,6 +37,7 @@ builder.Services.AddRazorPages(options =>
         });
     });
 });
+// The database file comes from BISONDBPATH, or bison.db in the temp folder if it is not set.
 var databasePath = Environment.GetEnvironmentVariable("BISONDBPATH");
 
 if (string.IsNullOrWhiteSpace(databasePath))
@@ -43,11 +45,14 @@ if (string.IsNullOrWhiteSpace(databasePath))
     databasePath = Path.Combine(Path.GetTempPath(), "bison.db");
 }
 
+// Dependency injection: the pages ask for the interfaces, and get these classes.
+// Singletons are safe here, because the services open a new database context for every call through the factory.
 builder.Services.AddSingleton<IObservationService, ObservationService>();
 builder.Services.AddSingleton<IPostRepository, PostRepository>();
 builder.Services.AddSingleton<ITaxonFilterService, TaxonFilterService>();
 builder.Services.AddSingleton<IUserService, UserService>();
 
+// Both database contexts use the same SQLite file. The migrations are in the Bison.Infrastructure project.
 builder.Services.AddDbContextFactory<AuthDBContext>(options =>
     options.UseSqlite($"Data Source={databasePath}",
         sqlite => sqlite.MigrationsAssembly("Bison.Infrastructure")));
@@ -56,6 +61,8 @@ builder.Services.AddDbContextFactory<BisonDBContext>(options =>
     options.UseSqlite($"Data Source={databasePath}",
         sqlite => sqlite.MigrationsAssembly("Bison.Infrastructure")));
 
+// Login with ASP.NET Core Identity. The password rules are relaxed so the required test passwords
+// "123456" and "password" are allowed.
     builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 {
     options.SignIn.RequireConfirmedAccount = false;
@@ -72,6 +79,8 @@ builder.Services.AddDbContextFactory<BisonDBContext>(options =>
 }).AddEntityFrameworkStores<AuthDBContext>();
 
 
+// Login with GitHub (OAuth). The client id and secret come from user secrets or environment variables, never from the code.
+// After login it asks GitHub for the user's emails and saves the primary, verified one, so we know which email the user has.
 builder.Services.AddAuthentication().AddGitHub(options =>
 {
     options.ClientId = builder.Configuration["Authentication:GitHub:ClientId"]!;
@@ -113,6 +122,7 @@ builder.Services.AddAuthentication().AddGitHub(options =>
 
 var app = builder.Build();
 
+// On startup: create or update the database tables (migrations) and fill in the example data from DbInitializer.
 using (var scope = app.Services.CreateScope())
 {
     var authContext = scope.ServiceProvider
@@ -132,7 +142,6 @@ using (var scope = app.Services.CreateScope())
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -148,4 +157,5 @@ app.MapRazorPages();
 
 app.Run();
 
+// Makes Program visible to the test project, so the API tests can start the app with WebApplicationFactory<Program>.
 public partial class Program { }

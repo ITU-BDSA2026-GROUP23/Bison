@@ -14,6 +14,7 @@ public class RegisterModel : PageModel
     private readonly SignInManager<IdentityUser> _signInManager;
     private readonly IUserService _userService;
 
+    // Gets the Identity managers and the user service through dependency injection.
     public RegisterModel(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
@@ -49,6 +50,9 @@ public class RegisterModel : PageModel
         public string ConfirmPassword { get; set; } = "";
     }
 
+    // Creates a new user from the register form, saves their public username and logs them in.
+    // The Identity login name is the email, so users log in with their email, while the username is shown on posts.
+    // If the username cannot be saved, the new login account is deleted again, so no account exists without a public username.
     public async Task<IActionResult> OnPostAsync()
     {
         if (!string.IsNullOrWhiteSpace(Input.Username) &&_userService.IsUsernameTaken(Input.Username))
