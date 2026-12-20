@@ -169,4 +169,44 @@ public class ApiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("&lt;script&gt;", content);
     }
 
+    [Fact]
+    public async Task PublicAlias_ShowsNewestObservation()
+    {
+        // Act
+        var content = await GetPage("/obs");
+
+        // Assert
+        Assert.Contains("Nathan Sirmon", content);
+        Assert.Contains("About 30 spoonbills at the lagoon, seen through the scope.", content);
+    }
+
+    [Fact]
+    public async Task UserAlias_ShowsOnlyTheirOwnObservations()
+    {
+        // Act
+        var content = await GetPage("/obs/Roger%20Histand");
+
+        // Assert
+        Assert.Contains("Three little egrets resting near the salt marsh.", content);
+        Assert.DoesNotContain("About 30 spoonbills at the lagoon, seen through the scope.", content);
+    }
+
+    [Fact]
+    public async Task TimelineAliases_PaginationMatchesOriginalRoutes()
+    {
+        // Act
+        var publicAlias = await GetPage("/obs?page=2");
+        var publicOriginal = await GetPage("/?page=2");
+
+        var userAlias = await GetPage("/obs/Roger%20Histand?page=2");
+        var userOriginal = await GetPage("/Roger%20Histand?page=2");
+
+        // Assert
+        Assert.Equal(publicOriginal, publicAlias);
+        Assert.Equal(userOriginal, userAlias);
+
+        Assert.Contains("Page 2", publicAlias);
+        Assert.Contains("Page 2", userAlias);
+    }
+
 }

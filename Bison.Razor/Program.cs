@@ -5,12 +5,37 @@ using Microsoft.AspNetCore.Authentication;
 using System.Security.Claims;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using Microsoft.AspNetCore.Mvc.ApplicationModels;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AddPageRouteModelConvention("/Public", model =>
+    {
+        model.Selectors.Add(new SelectorModel
+        {
+            AttributeRouteModel = new AttributeRouteModel
+            {
+                Template = "obs",
+                SuppressLinkGeneration = true
+            }
+        });
+    });
 
+    options.Conventions.AddPageRouteModelConvention("/UserTimeline", model =>
+    {
+        model.Selectors.Add(new SelectorModel
+        {
+            AttributeRouteModel = new AttributeRouteModel
+            {
+                Template = "obs/{author}",
+                SuppressLinkGeneration = true
+            }
+        });
+    });
+});
 var databasePath = Environment.GetEnvironmentVariable("BISONDBPATH");
 
 if (string.IsNullOrEmpty(databasePath))
