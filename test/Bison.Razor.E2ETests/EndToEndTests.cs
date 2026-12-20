@@ -393,4 +393,23 @@ public class EndToEndTests : PageTest
         await Expect(Page.GetByRole(AriaRole.Link, new() { Name = comment })).ToHaveAttributeAsync("href", "/ob/1");
         await Expect(Page.GetByRole(AriaRole.Link, new() { Name = proposal })).ToHaveAttributeAsync("href", "/ob/1");
     }
+
+    [Test]
+    public async Task Search_ObservationResult_OpensObservationDetails()
+    {
+        // Arrange
+        await RegisterNewUser();
+        var text = $"A searchable heron {Guid.NewGuid()}";
+        await ShareObservation(text);
+
+        // Act
+        await Page.GetByLabel("Search").FillAsync(text);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Search" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = text }).ClickAsync();
+
+        // Assert
+        await Expect(Page.GetByText(text)).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Comments", Exact = true })).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Proposals", Exact = true })).ToBeVisibleAsync();
+    }
 }
