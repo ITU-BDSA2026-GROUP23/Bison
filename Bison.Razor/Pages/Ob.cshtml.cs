@@ -21,18 +21,26 @@ public class ObModel : PageModel
         _userManager = userManager;
     }
 
-    public ActionResult OnGet(string id, [FromQuery] int page = 1)
+    public ActionResult OnGet(string? id, [FromQuery] int page = 1)
     {
         Taxons = _service.GetTaxons();
+
         if (!string.IsNullOrEmpty(id))
         {
-            Observations = _service.GetObservationsFromId(int.Parse(id), page);
-            Comments = _service.GetCommentsFromObservation(int.Parse(id));
-            Proposals = _service.GetProposalsFromObservation(int.Parse(id));
+            if (!int.TryParse(id, out int observationId) || observationId <= 0) return NotFound();
+
+            Observations = _service.GetObservationsFromId(observationId, page);
+
+            if (!Observations.Any()) return NotFound();
+
+            Comments = _service.GetCommentsFromObservation(observationId);
+            Proposals = _service.GetProposalsFromObservation(observationId);
+
             return Page();
         }
-        
+
         Observations = _service.GetObservations(page);
+
         return Page();
     }
 
