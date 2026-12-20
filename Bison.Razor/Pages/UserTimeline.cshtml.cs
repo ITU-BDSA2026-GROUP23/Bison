@@ -24,6 +24,7 @@ public class UserTimelineModel : PageModel
     [BindProperty]
     public string? SelectedLicense { get; set; }
 
+    // Gets the observation service, the user manager and the user service through dependency injection.
     public UserTimelineModel(
         IObservationService service,
         UserManager<IdentityUser> userManager,
@@ -34,6 +35,8 @@ public class UserTimelineModel : PageModel
         _userService = userService;
     }
 
+    // Shows one page of the observations made by the user in the URL (/<username>).
+    // If no username is given, it shows the public timeline instead.
     public ActionResult OnGet(string author, [FromQuery] int page = 1)
     {
         Taxons = _service.GetTaxons();
@@ -48,6 +51,10 @@ public class UserTimelineModel : PageModel
         return Page();
     }
 
+    // Saves a new observation from the form on the user's own page.
+    // The username in the URL must be the logged-in user's own, so nobody can post on someone else's page.
+    // Pictures are checked the same way as on the public page: valid license, max 5 MB, and JPEG, PNG or WebP.
+    // Redirects afterwards, so refreshing the page does not post the observation again.
     public async Task<IActionResult> OnPostAsync(string text, IFormFile? image, string? author, int? taxonId = null) 
     {
         if (User.Identity?.IsAuthenticated != true)
