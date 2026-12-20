@@ -209,4 +209,24 @@ public class ApiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("Page 2", userAlias);
     }
 
+    [Fact]
+    public async Task ObsPage_MalformedId_ReturnsNotFound()
+    {
+        // Act
+        var response = await client.GetAsync("/ob/abc");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ObsPage_UnknownId_ReturnsNotFound()
+    {
+        // Act
+        var response = await client.GetAsync("/ob/2147483647");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
 }
