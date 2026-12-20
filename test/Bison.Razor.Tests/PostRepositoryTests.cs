@@ -95,7 +95,7 @@ public class PostRepositoryTests : IDisposable
         CreateUser("user-1", "heron_fan");
 
         // Act
-        repository.AddObservation("A heron on the roof", "user-1", "heron_fan@itu.dk", null, null);
+        repository.AddObservation("A heron on the roof", "user-1", "heron_fan@itu.dk", null, null, license: null);
 
         // Assert
         var newest = repository.GetObservations(1)[0];
@@ -110,7 +110,7 @@ public class PostRepositoryTests : IDisposable
         CreateUser("user-1", "heron_fan");
 
         // Act
-        repository.AddObservation("A heron on the roof", "user-1", "heron_fan@itu.dk", null, null);
+        repository.AddObservation("A heron on the roof", "user-1", "heron_fan@itu.dk", null, null, license: null);
 
         // Assert
         var result = repository.GetObservationsFromAuthor("heron_fan", 1);
@@ -126,7 +126,7 @@ public class PostRepositoryTests : IDisposable
         var picture = new byte[] { 137, 80, 78, 71 };
 
         // Act
-        repository.AddObservation("A heron with a photo", "user-1", "heron_fan@itu.dk", picture, "image/png");
+        repository.AddObservation("A heron with a photo", "user-1", "heron_fan@itu.dk", picture, "image/png", license: "by_license.txt");
 
         // Assert
         var newest = repository.GetObservations(1)[0];
@@ -189,7 +189,7 @@ public class PostRepositoryTests : IDisposable
         // Arrange
         CreateUser("user-1", "heron_fan");
         int observationId = repository.GetObservations(1)[0].PostId;
-        repository.AddObservation("My heron", "user-1", "heron_fan@itu.dk", null, null);
+        repository.AddObservation("My heron", "user-1", "heron_fan@itu.dk", null, null, license: null);
         repository.AddComment(observationId, "My comment", "user-1", "heron_fan@itu.dk");
         repository.AddProposal(observationId, 26, "My proposal", "user-1", "heron_fan@itu.dk");
 
@@ -211,7 +211,7 @@ public class PostRepositoryTests : IDisposable
         // Arrange
         CreateUser("user-1", "heron_fan");
         int observationId = repository.GetObservations(1)[0].PostId;
-        repository.AddObservation("My heron", "user-1", "heron_fan@itu.dk", null, null);
+        repository.AddObservation("My heron", "user-1", "heron_fan@itu.dk", null, null, license: null);
         repository.AddComment(observationId, "My comment", "user-1", "heron_fan@itu.dk");
         repository.AddProposal(observationId, 26, "My proposal", "user-1", "heron_fan@itu.dk");
 
@@ -251,7 +251,7 @@ public class PostRepositoryTests : IDisposable
         var count = repository.GetAllObservations().Count;
 
         // Act
-        repository.AddObservation(text, "user-1", "heron_fan@itu.dk", null, null);
+        repository.AddObservation(text, "user-1", "heron_fan@itu.dk", null, null, license: null);
 
         // Assert
         Assert.Equal(count + 1, repository.GetAllObservations().Count);

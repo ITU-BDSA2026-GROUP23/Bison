@@ -125,6 +125,9 @@ namespace Bison.Infrastructure.Data.Migrations
                     b.Property<byte[]>("ImageData")
                         .HasColumnType("BLOB");
 
+                    b.Property<string>("License")
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("TaxonId")
                         .HasColumnType("INTEGER");
 

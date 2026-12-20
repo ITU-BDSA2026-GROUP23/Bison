@@ -159,8 +159,8 @@ public class ApiTests : IClassFixture<WebApplicationFactory<Program>>
         var userService = factory.Services.GetRequiredService<IUserService>();
         var repository = factory.Services.GetRequiredService<IPostRepository>();
         userService.SavePublicName("xss-user", "xss@itu.dk", "xss_tester");
-        repository.AddObservation("A Grey Heron <script>alert('XSS')</script>", "xss-user", "xss@itu.dk", null, null);
-
+        repository.AddObservation("A Grey Heron <script>alert('XSS')</script>", "xss-user", "xss@itu.dk", null, null, license: null);
+        
         // Act
         var content = await GetPage("/");
 
