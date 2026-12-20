@@ -25,12 +25,15 @@
 
     @if (Model.Observations.Any())
     {
-        <ul>
+        <ul class="observations">
             @foreach (var obs in Model.Observations)
             {
                 <li>
                     <p>
-                        <a href="/ob/@obs.PostId">@obs.Text</a>
+                        <a href="/ob/@obs.PostId"
+                           style="color: inherit !important; text-decoration: none !important;">
+                            @obs.Text
+                        </a>
 
                         <small>
                             &mdash; @obs.Timestamp
@@ -38,7 +41,8 @@
                             @if (obs.TaxonId.HasValue)
                             {
                                 <text> | Taxon: </text>
-                                <a href="/search?taxonId=@obs.TaxonId.Value">
+                                <a href="/search?taxonId=@obs.TaxonId.Value"
+                                   style="color: inherit !important; text-decoration: none !important;">
                                     @(obs.TaxonName ?? $"#{obs.TaxonId}")
                                 </a>
                             }
@@ -65,7 +69,7 @@
                         <img
                             src="data:@obs.ImageContentType;base64,@Convert.ToBase64String(obs.ImageData)"
                             alt="Observation picture"
-                            style="max-width: 150px; max-height: 150px;" />
+                            class="observation-image" />
                     }
                 </li>
             }
@@ -82,12 +86,23 @@
 
     @if (Model.Comments.Any())
     {
-        <ul>
+        <ul class="observations">
             @foreach (var comment in Model.Comments)
             {
                 <li>
                     <p>
-                        @comment.Text
+                        @if (comment.ObservationId.HasValue)
+                        {
+                            <a href="/ob/@comment.ObservationId"
+                               style="color: inherit !important; text-decoration: none !important;">
+                                @comment.Text
+                            </a>
+                        }
+                        else
+                        {
+                            @comment.Text
+                        }
+
                         <small>&mdash; @comment.Timestamp</small>
                     </p>
                 </li>
@@ -105,16 +120,39 @@
 
     @if (Model.Proposals.Any())
     {
-        <ul>
+        <ul class="observations">
             @foreach (var proposal in Model.Proposals)
             {
                 <li>
                     <p>
-                        @proposal.Text
+                        @if (proposal.ObservationId.HasValue)
+                        {
+                            <a href="/ob/@proposal.ObservationId"
+                               style="color: inherit !important; text-decoration: none !important;">
+                                @proposal.Text
+                            </a>
+                        }
+                        else
+                        {
+                            @proposal.Text
+                        }
 
                         <small>
                             &mdash; @proposal.Timestamp
-                            | Taxon: @proposal.TaxonName
+
+                            <text> | Taxon: </text>
+
+                            @if (proposal.TaxonId.HasValue)
+                            {
+                                <a href="/search?taxonId=@proposal.TaxonId.Value"
+                                   style="color: inherit !important; text-decoration: none !important;">
+                                    @proposal.TaxonName
+                                </a>
+                            }
+                            else
+                            {
+                                @proposal.TaxonName
+                            }
                         </small>
                     </p>
                 </li>
@@ -128,44 +166,43 @@
 
     <hr />
 
-        <h3>Delete Account</h3>
+    <h3>Delete Account</h3>
 
-        <p>
+    <p>
         If you choose to forget your account, your personal information
         will be anonymized.
-        </p>
+    </p>
 
-            <button type="button"
+    <button type="button"
             onclick="document.getElementById('forgetMeDialog').showModal()"
             style="background-color: red; color: white; padding: 10px 20px;
-               border: none; border-radius: 5px; cursor: pointer;">
-
+                   border: none; border-radius: 5px; cursor: pointer;">
         Forget me!
-        </button>
+    </button>
 
-            <dialog id="forgetMeDialog">
-            <h3>Are you sure?</h3>
+    <dialog id="forgetMeDialog">
+        <h3>Are you sure?</h3>
 
         <p>
             Do you want your observations to remain visible to other users?
         </p>
 
-            <form method="post" asp-page-handler="ForgetMe">
+        <form method="post" asp-page-handler="ForgetMe">
             <button type="submit"
-                name="keepObservations"
-                value="true">
-            Yes, keep my observations
+                    name="keepObservations"
+                    value="true">
+                Yes, keep my observations
             </button>
 
             <button type="submit"
-                name="keepObservations"
-                value="false">
-            No, delete my observations
+                    name="keepObservations"
+                    value="false">
+                No, delete my observations
             </button>
 
             <button type="button"
-                onclick="document.getElementById('forgetMeDialog').close()">
-            Cancel
+                    onclick="document.getElementById('forgetMeDialog').close()">
+                Cancel
             </button>
         </form>
     </dialog>
