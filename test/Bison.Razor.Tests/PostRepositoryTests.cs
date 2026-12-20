@@ -403,4 +403,51 @@ public class PostRepositoryTests : IDisposable
         Assert.Equal(posts, context.Posts.Count());
         Assert.Equal(taxons, context.Taxons.Count());
     }
+
+    [Fact]
+    public void AddObservation_ReopenDatabase_PreservesObservation()
+    {
+        // Arrange
+        var databasePath = Path.Combine(Path.GetTempPath(), $"bison_test_{Guid.NewGuid()}.db");
+
+        var options = new DbContextOptionsBuilder<BisonDBContext>().UseSqlite($"Data Source={databasePath};Pooling=False").Options;
+
+        try
+        {
+            using (var context = new BisonDBContext(options))
+            {
+                context.Database.Migrate();
+                DbInitializer.SeedDatabase(context);
+            }
+
+            var services = new ServiceCollection();
+
+            services.AddDbContextFactory<BisonDBContext>(options => options.UseSqlite($"Data Source={databasePath};Pooling=False"));
+
+            using (var provider = services.BuildServiceProvider())
+            {
+                var factory = provider.GetRequiredService<IDbContextFactory<BisonDBContext>>();
+
+                var users = new UserService(factory);
+                var posts = new PostRepository(factory);
+
+                users.SavePublicName("user-1", "heron_fan@itu.dk", "heron_fan");
+
+                posts.AddObservation("My persistent heron", "user-1", "heron_fan@itu.dk", null, null, license: null);
+            }
+
+            // Act
+            using var reopenedContext = new BisonDBContext(options);
+            DbInitializer.SeedDatabase(reopenedContext);
+
+            // Assert
+            var saved = reopenedContext.Posts.Include(p => p.Author).Single(p => p.Text == "My persistent heron");
+            Assert.Equal("heron_fan", saved.Author.Name);
+            Assert.Equal("heron_fan@itu.dk", saved.Author.Email);
+        }
+        finally
+        {
+            File.Delete(databasePath);
+        }
+    }
 }
