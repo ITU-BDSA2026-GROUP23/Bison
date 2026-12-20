@@ -2,6 +2,9 @@ using System;
 using Models;
 public static class DbInitializer
 {
+    // Fills the database with the example authors and observations from the week 6 description.
+    // Called from Program.cs at startup and from the repository tests. It only adds data if the database is empty,
+    // so restarting the app does not create duplicates.
     public static void SeedDatabase(BisonDBContext bisonContext)
     {
         if (!(bisonContext.Authors.Any() && bisonContext.Posts.Any()))
