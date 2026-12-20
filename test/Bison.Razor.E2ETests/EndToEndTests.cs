@@ -336,4 +336,37 @@ public class EndToEndTests : PageTest
         // Assert
         await Expect(Page.GetByText("You must select a valid license when uploading an image.")).ToBeVisibleAsync();
     }
+
+    [Test]
+    public async Task Share_LicensedPicture_IsShownOnAllPages()
+    {
+        // Arrange
+        var username = await RegisterNewUser();
+        var text = $"A licensed heron {Guid.NewGuid()}";
+
+        await UploadPicture();
+        await Page.GetByLabel("Choose a license:").SelectOptionAsync("by-nc_license.txt");
+        await Page.GetByLabel("I agree to add the selected license").CheckAsync();
+
+        // Act
+        await ShareObservation(text);
+
+        // Assert - public timeline
+        var observation = Page.Locator("li", new() { HasText = text });
+        await Expect(observation).ToBeVisibleAsync();
+        await Expect(observation.Locator("img")).ToBeVisibleAsync();
+        await Expect(observation.GetByRole(AriaRole.Link, new() { Name = "View license" })).ToHaveAttributeAsync("href", "/images/by-nc_license.txt");
+
+        // Assert - personal timeline
+        await Page.GotoAsync($"{BaseUrl}/{username}");
+        await Expect(observation.GetByRole(AriaRole.Link, new() { Name = "View license" })).ToHaveAttributeAsync("href", "/images/by-nc_license.txt");
+
+        // Assert - observation details
+        await Page.GetByRole(AriaRole.Link, new() { Name = text }).ClickAsync();
+        await Expect(observation.GetByRole(AriaRole.Link, new() { Name = "View license" })).ToHaveAttributeAsync("href", "/images/by-nc_license.txt");
+
+        // Assert - search results
+        await Page.GotoAsync($"{BaseUrl}/search?q={Uri.EscapeDataString(text)}");
+        await Expect(observation.GetByRole(AriaRole.Link, new() { Name = "View license" })).ToHaveAttributeAsync("href", "/images/by-nc_license.txt");
+    }
 }
