@@ -272,4 +272,61 @@ public class PostRepositoryTests : IDisposable
         Assert.Equal(count, repository.GetAllObservations().Count);
     }
 
+    [Fact]
+    public void ForgetUser_MultipleUsers_CanKeepObservations()
+    {
+        // Arrange
+        CreateUser("user-1", "heron_fan");
+        CreateUser("user-2", "bird_fan");
+
+        repository.AddObservation("My heron", "user-1", "heron_fan@itu.dk", null, null, license: null);
+
+        repository.AddObservation("My sparrow", "user-2", "bird_fan@itu.dk", null, null, license: null);
+
+        // Act
+        repository.ForgetUser("user-1", keepObservations: true);
+        repository.ForgetUser("user-2", keepObservations: true);
+
+        // Assert
+        var observations = repository.GetObservationsFromAuthor("deleted user", 1);
+
+        Assert.Equal(2, observations.Count);
+        Assert.Contains(observations, o => o.Text == "My heron");
+        Assert.Contains(observations, o => o.Text == "My sparrow");
+
+        Assert.All(observations, o =>
+        {
+            Assert.Equal("deleted user", o.Author.Name);
+            Assert.Equal("", o.Author.Email);
+            Assert.Null(o.Author.IdentityUserID);
+        });
+
+        Assert.Null(userService.GetPublicName("user-1"));
+        Assert.Null(userService.GetPublicName("user-2"));
+    }
+
+    [Fact]
+    public void ForgetUser_DeleteAll_PreservesOtherUsersPosts()
+    {
+        // Arrange
+        CreateUser("user-1", "heron_fan");
+        CreateUser("user-2", "bird_fan");
+
+        repository.AddObservation("My heron", "user-1", "heron_fan@itu.dk", null, null, license: null);
+        repository.AddObservation("My sparrow", "user-2", "bird_fan@itu.dk", null, null, license: null);
+
+        // Act
+        repository.ForgetUser("user-1", keepObservations: false);
+
+        // Assert
+        Assert.Empty(repository.GetPostsFromIdentityUser("user-1"));
+
+        var observations = repository.GetObservationsFromAuthor("bird_fan", 1);
+
+        Assert.Single(observations);
+        Assert.Equal("My sparrow", observations[0].Text);
+        Assert.Equal("bird_fan", observations[0].Author.Name);
+        Assert.Equal("bird_fan", userService.GetPublicName("user-2"));
+    }
+
 }

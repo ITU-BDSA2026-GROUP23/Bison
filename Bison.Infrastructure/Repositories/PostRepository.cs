@@ -236,9 +236,25 @@ public class PostRepository : IPostRepository
 
             context.Posts.RemoveRange(postsToDelete);
 
-            author.Name = "deleted user";
-            author.Email = "";
-            author.IdentityUserID = null;
+            var deletedAuthor = context.Authors
+                .FirstOrDefault(a => a.Name == "deleted user");
+
+            if (deletedAuthor == null)
+            {
+                author.Name = "deleted user";
+                author.Email = "";
+                author.IdentityUserID = null;
+            }
+            else
+            {
+                foreach (var observation in userPosts.OfType<Observation>())
+                {
+                    observation.Author = deletedAuthor;
+                }
+
+                context.ChangeTracker.DetectChanges();
+                context.Authors.Remove(author);
+            }
         }
         else
         {
