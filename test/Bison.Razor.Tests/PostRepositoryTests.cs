@@ -483,4 +483,82 @@ public class PostRepositoryTests : IDisposable
         Assert.Equal(observationId, proposal.ObservationId);
         Assert.Equal(26, proposal.TaxonId);
     }
+
+    [Fact]
+    public void SearchObservations_TextMatch_ReturnsObservation()
+    {
+        // Act
+        var result = repository.SearchObservations("spoonbills", 1);
+
+        // Assert
+        Assert.Contains(result, o => o.Text == "About 30 spoonbills at the lagoon, seen through the scope.");
+    }
+
+    [Fact]
+    public void SearchObservations_AuthorMatch_ReturnsObservations()
+    {
+        // Act
+        var result = repository.SearchObservations("Roger Histand", 1);
+
+        // Assert
+        Assert.NotEmpty(result);
+        Assert.All(result, o => Assert.Equal("Roger Histand", o.Author.Name));
+    }
+
+    [Fact]
+    public void SearchObservations_DifferentCase_ReturnsSameResults()
+    {
+        // Act
+        var lowerCase = repository.SearchObservations("spoonbills", 1);
+        var upperCase = repository.SearchObservations("SPOONBILLS", 1);
+
+        // Assert
+        Assert.NotEmpty(lowerCase);
+        Assert.Equal(
+            lowerCase.Select(o => o.PostId),
+            upperCase.Select(o => o.PostId));
+    }
+
+    [Fact]
+    public void SearchObservations_UnknownQuery_ReturnsEmpty()
+    {
+        // Act
+        var result = repository.SearchObservations("nonexistent_xyz123", 1);
+
+        // Assert
+        Assert.Empty(result);
+    }
+
+    [Fact]
+    public void SearchUsers_PartialUsername_ReturnsUser()
+    {
+        // Arrange
+        CreateUser("user-1", "heron_fan");
+
+        // Act
+        var result = userService.SearchUsers("heron");
+
+        // Assert
+        Assert.Contains("heron_fan", result);
+    }
+
+    [Fact]
+    public void SearchUsers_SeededAuthor_ReturnsAuthor()
+    {
+        // Act
+        var result = userService.SearchUsers("rogER hist");
+
+        // Assert
+        Assert.Contains("Roger Histand", result);
+    }
+
+    [Fact]
+    public void SearchUsers_UnknownUsername_ReturnsEmpty()
+    {
+        // Act
+        var result = userService.SearchUsers("nonexistent_xyz123");
+
+        // Assert
+        Assert.Empty(result);
+    }
 }

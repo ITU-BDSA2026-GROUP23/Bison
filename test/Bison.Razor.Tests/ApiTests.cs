@@ -229,4 +229,64 @@ public class ApiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Fact]
+    public async Task SearchPage_TextMatch_ShowsObservationLink()
+    {
+        // Act
+        var content = await GetPage("/search?q=spoonbills");
+
+        // Assert
+        Assert.Contains("About 30 spoonbills at the lagoon, seen through the scope.", content);
+        Assert.Contains("href=\"/ob/426\"", content);
+    }
+
+    [Fact]
+    public async Task SearchPage_UserMatch_ShowsTimelineLink()
+    {
+        // Act
+        var content = await GetPage("/search?q=Roger%20Histand");
+
+        // Assert
+        Assert.Contains("Roger Histand", content);
+        Assert.Contains("href=\"/Roger%20Histand\"", content);
+    }
+
+    [Fact]
+    public async Task SearchPage_DanishTaxonName_ShowsMatchingObservations()
+    {
+        // Act
+        var content = await GetPage("/search?q=Fiskehejre");
+
+        // Assert
+        Assert.Contains("Observations of Fiskehejre and its subtaxa", content);
+        Assert.Contains("Three grey herons flying over the marsh.", content);
+    }
+    
+    [Fact]
+    public async Task SearchPage_ScientificTaxonName_ShowsMatchingObservations()
+    {
+        // Act
+        var content = await GetPage("/search?q=Ardea%20cinerea");
+
+        // Assert
+        Assert.Contains("Observations of Fiskehejre and its subtaxa", content);
+        Assert.Contains("Three grey herons flying over the marsh.", content);
+    }
+
+    [Fact]
+    public async Task SearchPage_PartialTaxonName_ShowsMatchingTaxa()
+    {
+        // Act
+        var content = await GetPage("/search?q=Phalacrocorax%20carb");
+
+        // Assert
+        Assert.Contains("Skarv", content);
+        Assert.Contains("Storskarv", content);
+        Assert.Contains("Mellemskarv", content);
+
+        Assert.Contains("/search?taxonId=39", content);
+        Assert.Contains("/search?taxonId=45", content);
+        Assert.Contains("/search?taxonId=46", content);
+    }
+
 }
