@@ -1,15 +1,23 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Bison.Core.Interfaces;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Bison.Razor.Tests;
 
 public class ApiTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private readonly HttpClient client;
+    private readonly WebApplicationFactory<Program> factory;
 
     public ApiTests(WebApplicationFactory<Program> factory)
     {
         // own db file so the tests dont touch the real one
         Environment.SetEnvironmentVariable("BISONDBPATH", Path.Combine(Path.GetTempPath(), $"bison_test_{Guid.NewGuid()}.db"));
+        Environment.SetEnvironmentVariable("Authentication__GitHub__ClientId", "test-client-id");
+        Environment.SetEnvironmentVariable("Authentication__GitHub__ClientSecret", "test-client-secret");
+        this.factory = factory;
         client = factory.CreateClient();
     }
 
@@ -23,8 +31,10 @@ public class ApiTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task FrontPage_ShowsNewestObservation()
     {
+        // Act
         var content = await GetPage("/");
 
+        // Assert
         Assert.Contains("Nathan Sirmon", content);
         Assert.Contains("About 30 spoonbills at the lagoon, seen through the scope.", content);
     }
@@ -32,8 +42,10 @@ public class ApiTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task ObsPage_ShowsNewestObservation()
     {
+        // Act
         var content = await GetPage("/ob");
 
+        // Assert
         Assert.Contains("Nathan Sirmon", content);
         Assert.Contains("About 30 spoonbills at the lagoon, seen through the scope.", content);
     }
@@ -41,34 +53,120 @@ public class ApiTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task UserPage_ShowsTheirOwnObservation()
     {
+        // Act
         var content = await GetPage("/Roger%20Histand");
 
+        // Assert
         Assert.Contains("Three little egrets resting near the salt marsh.", content);
     }
 
     [Fact]
     public async Task UserPage_HidesOtherUsersObservations()
     {
+        // Act
         var content = await GetPage("/Roger%20Histand");
 
+        // Assert
         Assert.DoesNotContain("About 30 spoonbills at the lagoon, seen through the scope.", content);
     }
 
     [Fact]
     public async Task ObsPage_WithPageOne_IsSameAsWithoutPage()
     {
+        // Act
         var withPage = await GetPage("/ob?page=1");
         var withoutPage = await GetPage("/ob");
 
+        // Assert
         Assert.Equal(withoutPage, withPage);
     }
 
     [Fact]
     public async Task UserPage_WithPageOne_IsSameAsWithoutPage()
     {
+        // Act
         var withPage = await GetPage("/Roger%20Histand?page=1");
         var withoutPage = await GetPage("/Roger%20Histand");
 
+        // Assert
         Assert.Equal(withoutPage, withPage);
     }
+
+    private HttpClient NewClient() =>
+        factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+    private static async Task<string> GetToken(HttpClient httpClient)
+    {
+        var loginPage = await httpClient.GetStringAsync("/Identity/Account/Login");
+        return Regex.Match(loginPage, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+    }
+
+    [Fact]
+    public async Task NavBar_LoggedOut_ShowsLogin()
+    {
+        // Act
+        var content = await GetPage("/");
+
+        // Assert
+        Assert.Contains("Public Observations", content);
+        Assert.Contains("/Identity/Account/Register", content);
+        Assert.Contains("/Identity/Account/Login", content);
+        Assert.DoesNotContain("Logout", content);
+        Assert.DoesNotContain("About Me", content);
+    }
+
+    [Fact]
+    public async Task AboutMe_LoggedOut_GoesToLogin()
+    {
+        // Arrange
+        var newClient = NewClient();
+
+        // Act
+        var response = await newClient.GetAsync("/AboutMe");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Contains("/Identity/Account/Login", response.Headers.Location!.ToString());
+    }
+
+    [Fact]
+    public async Task PostObservation_LoggedOut_IsRefused()
+    {
+        // Arrange
+        var newClient = NewClient();
+        var token = await GetToken(newClient);
+        var text = $"Anonymous heron {Guid.NewGuid()}";
+        var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["text"] = text,
+            ["__RequestVerificationToken"] = token
+        });
+
+        // Act
+        var response = await newClient.PostAsync("/", form);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Contains("/Identity/Account/Login", response.Headers.Location!.ToString());
+        Assert.DoesNotContain(text, await GetPage("/"));
+    }
+
+    [Fact]
+    public async Task Observation_ScriptTag_IsNotRun()
+    {
+        // Arrange
+        await GetPage("/");
+        var userService = factory.Services.GetRequiredService<IUserService>();
+        var repository = factory.Services.GetRequiredService<IPostRepository>();
+        userService.SavePublicName("xss-user", "xss@itu.dk", "xss_tester");
+        repository.AddObservation("A Grey Heron <script>alert('XSS')</script>", "xss-user", "xss@itu.dk", null, null);
+
+        // Act
+        var content = await GetPage("/");
+
+        // Assert
+        Assert.DoesNotContain("<script>alert('XSS')</script>", content);
+        Assert.Contains("&lt;script&gt;", content);
+    }
+
 }
