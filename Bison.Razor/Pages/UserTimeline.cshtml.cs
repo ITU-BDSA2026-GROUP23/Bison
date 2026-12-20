@@ -18,6 +18,12 @@ public class UserTimelineModel : PageModel
 
     public List<ObservationDTO> Observations { get; set; } = new();
 
+    [BindProperty]
+    public bool LicenseAccepted { get; set; }
+
+    [BindProperty]
+    public string? SelectedLicense { get; set; }
+
     public UserTimelineModel(
         IObservationService service,
         UserManager<IdentityUser> userManager,
@@ -42,7 +48,7 @@ public class UserTimelineModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync(string text, IFormFile? image, string? author, bool license = false, int? taxonId = null)
+    public async Task<IActionResult> OnPostAsync(string text, IFormFile? image, string? author, int? taxonId = null) 
     {
         if (User.Identity?.IsAuthenticated != true)
             return Challenge();
@@ -71,9 +77,20 @@ public class UserTimelineModel : PageModel
 
         if (image != null)
         {
-            if (!license)
+            if (!LicenseAccepted)
                 return BadRequest(
                     "You must accept the license when uploading an image.");
+                    var allowedLicences = new[]
+                    {
+                        "by_license.txt",
+                        "by-nc_license.txt",
+                        "by-nc-nd_license.txt",
+                    };
+                if (string.IsNullOrWhiteSpace(SelectedLicense) || !allowedLicences.Contains(SelectedLicense))
+                {
+                    return BadRequest(
+                        "You must select a valid license when uploading an image.");
+                }
 
             if (image.Length == 0 || image.Length > 5 * 1024 * 1024)
                 return BadRequest("Image must be between 1 byte and 5 MB.");
@@ -118,7 +135,7 @@ public class UserTimelineModel : PageModel
                 : "image/webp";
         }
 
-       try
+        try
         {
             _service.AddObservation(
                 text,
@@ -126,6 +143,7 @@ public class UserTimelineModel : PageModel
                 user.Email,
                 imageData,
                 imageContentType,
+                image != null ? SelectedLicense : null,
                 taxonId);
         }
         catch (ArgumentException ex) when (ex.ParamName == nameof(taxonId))

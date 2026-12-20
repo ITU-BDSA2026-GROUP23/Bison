@@ -25,7 +25,7 @@ public class ObservationServiceTests
         public List<Observation> SearchObservations(string query, int page)
             => throw new NotImplementedException();
 
-        public void AddObservation(string text, string identityUserID, string email, byte[]? imageData, string? imageContentType, int? taxonId = null)
+        public void AddObservation(string text, string identityUserID, string email, byte[]? imageData, string? imageContentType, string? license, int? taxonId = null)
             => throw new NotImplementedException();
 
         public void AddComment(int observationId, string text,

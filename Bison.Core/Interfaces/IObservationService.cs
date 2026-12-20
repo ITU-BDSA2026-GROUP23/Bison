@@ -21,6 +21,7 @@ public interface IObservationService
         string email,
         byte[]? imageData,
         string? imageContentType,
+        string? license,
         int? taxonId = null);
 
     void AddComment(

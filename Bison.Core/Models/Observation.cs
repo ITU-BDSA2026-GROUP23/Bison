@@ -6,6 +6,7 @@ public class Observation : Post
     public List<Proposal> Proposals { get; set; } = new();
     public byte[]? ImageData { get; set; }
     public string? ImageContentType { get; set; }
+    public string? License { get; set; }
     
     public Taxon getTaxon()
     {
